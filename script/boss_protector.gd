@@ -16,7 +16,7 @@ var _is_dying = false
 
 var independent = false
 var direction = Vector2.DOWN
-var explosion_scene = preload("res://scene/explode_animate.tscn")
+var explosion_scene = preload("res://scene/explosion.tscn")
 
 func _ready():
 	# Don't show HP label for minions to reduce clutter
@@ -37,7 +37,7 @@ func reset_pool_state():
 	reset_shoot_timer()
 
 func _physics_process(delta):
-	if _is_dying: return
+	if is_dead or is_spawning or _is_dying: return
 	
 	if independent:
 		# Linear movement (Projectile mode)
@@ -53,6 +53,8 @@ func _physics_process(delta):
 		if ai_shoot_timer <= 0:
 			shoot()
 			reset_shoot_timer()
+			
+	_clamp_to_screen()
 
 func reset_shoot_timer():
 	ai_shoot_timer = randf_range(shoot_interval_min, shoot_interval_max)

@@ -6,8 +6,9 @@ extends Area2D
 @export var lifetime := 4.0
 
 var target: Node2D = null
+var _pre_assigned_target: Node2D = null  # Set before reset to survive pool reset
 var velocity := Vector2.ZERO
-var explosion_scene = preload("res://scene/explode_animate.tscn")
+var explosion_scene = preload("res://scene/explosion.tscn")
 var _is_exploding := false
 var _lifetime_timer: SceneTreeTimer
 
@@ -16,7 +17,12 @@ func _ready():
 
 func reset_pool_state():
 	_is_exploding = false
-	target = null
+	# Preserve target if pre-assigned by shoot_missile_targeted
+	if _pre_assigned_target and is_instance_valid(_pre_assigned_target):
+		target = _pre_assigned_target
+		_pre_assigned_target = null
+	else:
+		target = null
 	velocity = Vector2.UP.rotated(rotation) * speed
 	show()
 	set_physics_process(true)

@@ -8,7 +8,7 @@ var orbit_angle: float = 0.0
 var orbit_radius: float = 0.0
 var orbit_speed: float = 1.0
 
-var explosion_scene = preload("res://scene/explode_animate.tscn")
+var explosion_scene = preload("res://scene/explosion.tscn")
 var projectile_scene = preload("res://scene/meteor_projectile.tscn")
 var red_meteor_tex = preload("res://asset/PNG/Meteors/MeteorRed3.png")
 
@@ -65,7 +65,7 @@ func die():
 	super.die()
 
 func _physics_process(delta):
-	if _is_dying: return
+	if is_dead or is_spawning or _is_dying: return
 	
 	# Difficulty Check
 	if !is_desperate and hp <= (max_hp / 2.0):
@@ -95,6 +95,9 @@ func _physics_process(delta):
 		orbit_angle += orbit_speed * delta * speed_mod
 		position = Vector2(cos(orbit_angle), sin(orbit_angle)) * orbit_radius
 		rotation += 1.0 * delta * speed_mod
+		
+	# Final clamp to screen
+	_clamp_to_screen()
 		
 	if is_desperate:
 		modulate = Color(1.5, 0.5, 0.5, 1.0).lerp(Color.WHITE, (sin(time_passed * 10.0) + 1.0) * 0.5)

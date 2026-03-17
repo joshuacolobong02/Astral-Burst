@@ -40,7 +40,7 @@ func _ready():
 func _add_enhanced_glow():
 	var color = _get_type_color()
 	var glow = Sprite2D.new()
-	glow.texture = preload("res://asset/PNG/Effects/star1.png")
+	glow.texture = _make_glow_texture()
 	glow.modulate = color; glow.modulate.a = 0.6; glow.scale = Vector2(2.5, 2.5); glow.show_behind_parent = true
 	add_child(glow)
 	
@@ -48,7 +48,7 @@ func _add_enhanced_glow():
 	gt.tween_property(glow, "modulate:a", 0.2, 0.6); gt.tween_property(glow, "modulate:a", 0.7, 0.6)
 	
 	var ring = Sprite2D.new()
-	ring.texture = preload("res://asset/PNG/Effects/star3.png")
+	ring.texture = _make_glow_texture()
 	ring.modulate = color; ring.modulate.a = 0.3; ring.scale = Vector2(1.0, 1.0)
 	add_child(ring)
 	
@@ -65,6 +65,7 @@ func _get_type_color() -> Color:
 		BoostManager.BoostType.MISSILE: return Color(1.0, 0.5, 0.0, 1.0) # Orange
 		BoostManager.BoostType.SHIELD: return Color(0.2, 1.0, 0.2, 1.0) # Green
 		BoostManager.BoostType.BOOST_BAG: return Color(0.9, 0.4, 0.9, 1.0) # Purple gift
+		BoostManager.BoostType.COMBO_GIFT: return Color(1.0, 0.85, 0.2, 1.0) # Golden
 	return Color.WHITE
 
 func _process(delta):
@@ -88,23 +89,57 @@ func _do_collect(body: Node):
 			get_tree().current_scene.add_score(10)
 		_play_sound(coin_sound)
 	else:
-		var apply_type = boost_type
-		if boost_type == BoostManager.BoostType.BOOST_BAG:
-			apply_type = [BoostManager.BoostType.LASER_UPGRADE, BoostManager.BoostType.LASER_SPEED, BoostManager.BoostType.MISSILE, BoostManager.BoostType.SHIELD].pick_random()
-		body.apply_boost(apply_type, 20.0)
+		if boost_type == BoostManager.BoostType.COMBO_GIFT:
+			# COMBO GIFT: activate ALL boosts + restore HP
+			body.apply_boost(BoostManager.BoostType.SHIELD, 30.0)
+			body.apply_boost(BoostManager.BoostType.LASER_UPGRADE, 30.0)
+			body.apply_boost(BoostManager.BoostType.LASER_SPEED, 30.0)
+			body.apply_boost(BoostManager.BoostType.MISSILE)
+			if body.has_method("restore_hp"):
+				body.restore_hp()
+			# Golden screen flash
+			var game = get_tree().current_scene
+			if game and game.has_method("shake_camera"):
+				game.shake_camera(6.0, 0.3)
+			if game and "death_flash" in game and game.death_flash:
+				game.death_flash.visible = true
+				game.death_flash.color = Color(1.0, 0.85, 0.2, 0.5)
+				var gft = create_tween()
+				gft.tween_property(game.death_flash, "color:a", 0.0, 0.4)
+				gft.tween_callback(func(): game.death_flash.visible = false)
+		else:
+			var apply_type = boost_type
+			if boost_type == BoostManager.BoostType.BOOST_BAG:
+				apply_type = [BoostManager.BoostType.LASER_UPGRADE, BoostManager.BoostType.LASER_SPEED, BoostManager.BoostType.MISSILE, BoostManager.BoostType.SHIELD].pick_random()
+			body.apply_boost(apply_type, 20.0)
 		_play_sound(boost_sound)
+	# Collection VFX
+	var expand_scale = 4.0 if boost_type == BoostManager.BoostType.COMBO_GIFT else 3.0
 	var ct = create_tween().set_parallel(true)
 	if boost_type != BoostManager.BoostType.MISSILE:
-		ct.tween_property(self, "scale", Vector2(3.0, 3.0), 0.2)
+		ct.tween_property(self, "scale", Vector2(expand_scale, expand_scale), 0.2)
 	ct.tween_property(self, "modulate:a", 0.0, 0.15)
 	ct.chain().tween_callback(queue_free)
 
 func _play_sound(stream):
 	if stream:
+		var vol = -12.0 if is_coin else -10.0
 		var game = get_tree().current_scene
 		if game and "sfx_manager" in game and is_instance_valid(game.sfx_manager):
-			game.sfx_manager.play_sfx(stream)
+			game.sfx_manager.play_sfx(stream, vol)
 		else:
 			var sfx = AudioStreamPlayer.new()
-			sfx.stream = stream; sfx.bus = &"SFX"; get_tree().current_scene.add_child(sfx)
+			sfx.stream = stream; sfx.bus = &"SFX"; sfx.volume_db = vol
+			get_tree().current_scene.add_child(sfx)
 			sfx.play(); sfx.finished.connect(sfx.queue_free)
+
+static func _make_glow_texture() -> GradientTexture2D:
+	var g = Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	g.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.4), Color(1, 1, 1, 0)])
+	var t = GradientTexture2D.new()
+	t.gradient = g
+	t.width = 32; t.height = 32
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5); t.fill_to = Vector2(0.5, 0.0)
+	return t

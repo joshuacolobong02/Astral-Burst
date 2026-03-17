@@ -1,19 +1,31 @@
 class_name EnemyLaser extends Area2D
 
-@export var speed = 700
+@export var speed = 500
 @export var damage = 1
+@export var use_natural_color := false  # Skip self_modulate tint for specific laser textures
 
 var direction := Vector2.DOWN
 var _base_sprite_scale: Vector2
 var _shoot_sfx = preload("res://asset/Bonus/sfx_laser1.ogg")
+var explosion_scene = preload("res://scene/explosion.tscn")
 
 func _ready():
-	_base_sprite_scale = $Sprite2D.scale
+	var sprite = get_node_or_null("Sprite2D")
+	if not sprite:
+		sprite = get_node_or_null("AnimatedSprite2D")
+		if sprite and sprite is AnimatedSprite2D and sprite.sprite_frames:
+			sprite.play()
+	if sprite:
+		_base_sprite_scale = sprite.scale
+	else:
+		_base_sprite_scale = Vector2.ONE
 	z_as_relative = false
 	z_index = 150 # Absolute top
+	add_to_group("enemy")  # Allow player lasers to target this
 	
-	# Visual distinction: bright reddish-orange for enemy lasers
-	self_modulate = Color(2.0, 0.4, 0.2, 1.0) 
+	# Visual distinction: bright reddish-orange for enemy lasers (unless natural)
+	if not use_natural_color:
+		self_modulate = Color(2.0, 0.4, 0.2, 1.0)
 	
 	# Safe signal connections
 	if not body_entered.is_connected(_on_body_entered):
@@ -36,14 +48,10 @@ func reset_pool_state():
 	set_deferred("monitorable", true)
 	
 	rotation = direction.angle() + PI/2
-	queue_redraw() # Force fallback draw
 	
 	# Deferred sound check to allow global_position to be set first in shoot()
 	call_deferred("_check_play_sound")
 
-func _draw():
-	# Fallback visualization in case sprite is invisible
-	draw_rect(Rect2(-2, -20, 4, 40), Color(1, 0, 0, 0.5))
 
 func _check_play_sound():
 	if not is_inside_tree(): return
@@ -66,6 +74,23 @@ func _on_body_entered(body):
 		else:
 			body.die()
 		_destroy()
+
+func take_damage(_amount := 1):
+	# Explode when hit by player laser
+	var game = get_tree().current_scene
+	if explosion_scene and game:
+		var explosion: Node
+		if "pool_manager" in game and is_instance_valid(game.pool_manager):
+			explosion = game.pool_manager.get_node_from_pool(explosion_scene)
+		else:
+			explosion = explosion_scene.instantiate()
+		if not explosion.get_parent():
+			game.add_child.call_deferred(explosion)
+		explosion.global_position = global_position
+		explosion.scale = Vector2(0.3, 0.3)
+		if explosion.has_method("reset_pool_state"):
+			explosion.reset_pool_state()
+	_destroy()
 
 func _destroy():
 	hide()

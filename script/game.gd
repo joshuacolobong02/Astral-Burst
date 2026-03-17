@@ -50,7 +50,7 @@ var pm: ParallaxManager
 @onready var ice_planet_layer = $ParallaxBackground/IcePlanetLayer
 @onready var ice_planet_sprite = $ParallaxBackground/IcePlanetLayer/IcePlanet
 
-var explosion_scene = preload("res://scene/explode_animate.tscn")
+var explosion_scene = preload("res://scene/explosion.tscn")
 var laser_scene = preload("res://scene/laser.tscn")
 var player_scene = preload("res://scene/player.tscn")
 
@@ -257,7 +257,7 @@ func _ready():
 	_warm_up_resources_async()
 	
 	# ── Subtle star particles for extra depth ──
-	var star_tex = preload("res://asset/PNG/Effects/star1.png")
+	var star_tex = _make_glow_texture()
 	var vw = get_viewport_rect().size
 	
 	var near_stars = CPUParticles2D.new()
@@ -345,6 +345,18 @@ func _warm_up_resources_async():
 			# Give the engine 1 frame to process this instance before freeing
 			await get_tree().process_frame
 			instance.queue_free()
+
+## Procedural replacement for missing star effect textures (star1.png etc.)
+static func _make_glow_texture() -> GradientTexture2D:
+	var g = Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	g.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.4), Color(1, 1, 1, 0)])
+	var t = GradientTexture2D.new()
+	t.gradient = g
+	t.width = 32; t.height = 32
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5); t.fill_to = Vector2(0.5, 0.0)
+	return t
 
 func _input(event):
 	if not game_started: return

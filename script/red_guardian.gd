@@ -6,7 +6,7 @@ var horizontal_sway_speed: float = 2.0
 var horizontal_sway_amount: float = 50.0
 var initial_x: float = 0.0
 var direction = Vector2.DOWN
-var explosion_scene = preload("res://scene/explode_animate.tscn")
+var explosion_scene = preload("res://scene/explosion.tscn")
 var projectile_scene = preload("res://scene/meteor_projectile.tscn")
 var red_meteor_tex = preload("res://asset/PNG/Meteors/MeteorRed3.png")
 
@@ -26,7 +26,7 @@ func _ready():
 		target_scale = sprite.scale
 
 func _physics_process(delta):
-	if _is_dying: return
+	if is_dead or is_spawning or _is_dying: return
 	
 	if direction != Vector2.DOWN:
 		# If thrown, follow direction
@@ -40,6 +40,9 @@ func _physics_process(delta):
 			time_alive += delta
 			var offset = sin(time_alive * horizontal_sway_speed) * horizontal_sway_amount
 			global_position.x = initial_x + offset
+	
+	# Final clamp to screen
+	_clamp_to_screen()
 	
 	# Shooting logic
 	ai_shoot_timer -= delta

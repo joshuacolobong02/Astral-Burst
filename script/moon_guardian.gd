@@ -1,7 +1,7 @@
 extends BaseEnemy
 
 var direction = Vector2.DOWN
-var explosion_scene = preload("res://scene/explode_animate.tscn")
+var explosion_scene = preload("res://scene/explosion.tscn")
 var projectile_scene = preload("res://scene/meteor_projectile.tscn")
 
 var time_passed = 0.0
@@ -37,22 +37,21 @@ func _ready():
 	reset_shoot_timer()
 
 func _physics_process(delta):
-	if _is_dying: return
-	
+	if is_dead or is_spawning or _is_dying: 
+		if is_spawning:
+			spawn_progress += delta * 2.0 
+			modulate.a = move_toward(modulate.a, 1.0, delta * 2.0)
+			scale = scale.move_toward(target_scale, delta * 0.6)
+			if spawn_progress >= 1.0:
+				is_spawning = false
+				modulate.a = 1.0
+				scale = target_scale
+		return
+
 	# Difficulty Check
 	if !is_desperate and hp <= (max_hp / 2):
 		_enter_desperation_phase()
 	
-	if is_spawning:
-		spawn_progress += delta * 2.0 
-		modulate.a = move_toward(modulate.a, 1.0, delta * 2.0)
-		scale = scale.move_toward(target_scale, delta * 0.6)
-		if spawn_progress >= 1.0:
-			is_spawning = false
-			modulate.a = 1.0
-			scale = target_scale
-		return 
-
 	time_passed += delta
 	
 	var speed_mod = 2.0 if is_desperate else 1.0
@@ -67,6 +66,9 @@ func _physics_process(delta):
 	else:
 		global_position += direction * speed * delta
 		rotation += (1.0 if !is_desperate else 3.0) * delta
+	
+	# Final clamp to screen
+	_clamp_to_screen()
 	
 	if is_desperate:
 		modulate = Color(1.5, 0.6, 0.6, 1.0).lerp(Color.WHITE, (sin(time_passed * 8.0) + 1.0) * 0.5)
