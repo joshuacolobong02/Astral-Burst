@@ -149,13 +149,17 @@ var game_started = false
 var _wave_active = false
 var _is_waiting_for_next_wave = false
 var _is_transitioning = false
-var _ambient_meteor_timer = 0.0
+var _ambient_meteor_timer = 0.0  # Legacy — kept for intro sequence compatibility
 var _jupiter_boss_defeated := false
 var _pattern_meteor_timer := 15.0  # First pattern after 15s
 var _boost_drop_timer := 0.0
 var _meteor_wave_active := false    # True while a meteor wave burst is in progress
 var _meteor_wave_timer := 8.0      # Countdown to next meteor wave (first after 8s)
 var _ship3_wave_count := 0          # Tracks Ship_3 swarm waves (max 2, then back to meteors)
+
+## True when post-Jupiter cycle is in its "meteor" phase (waves 3-4).
+func _is_ship3_meteor_phase() -> bool:
+	return _jupiter_boss_defeated and _ship3_wave_count >= 2
 var _boosts_paused := false  # True after Jupiter boss defeat, cleared at Saturn
 
 # ── Rapid-Kill Combo ──
@@ -533,7 +537,7 @@ func _process(delta):
 	time_elapsed += delta
 
 func _spawn_ambient_meteor():
-	if _jupiter_boss_defeated: return
+	if _jupiter_boss_defeated and not _is_ship3_meteor_phase(): return
 	var view_size = get_viewport_rect().size
 	var cx = view_size.x / 2.0
 	var pattern_type = randi() % 14
@@ -804,7 +808,9 @@ func _get_wave_gap() -> float:
 ## Meteor Wave Burst — spawns 3-5 patterns in rapid succession, then gap.
 ## Creates the 1945-style rhythm: intense burst → breathing room → next burst.
 func _run_meteor_wave() -> void:
-	if _meteor_wave_active or _jupiter_boss_defeated or boss_spawned: return
+	if _meteor_wave_active or boss_spawned: return
+	# Allow during meteor phase of post-Jupiter cycle
+	if _jupiter_boss_defeated and not _is_ship3_meteor_phase(): return
 	_meteor_wave_active = true
 	
 	var wave_count := randi_range(3, 5)  # patterns per wave
@@ -844,7 +850,7 @@ func _start_wave_gap():
 	for i in range(filler_count):
 		await get_tree().create_timer(gap / float(filler_count)).timeout
 		if not _is_waiting_for_next_wave: return
-		if not _jupiter_boss_defeated: _spawn_ambient_meteor()
+		if not _jupiter_boss_defeated or _is_ship3_meteor_phase(): _spawn_ambient_meteor()
 	
 	_is_waiting_for_next_wave = false; _wave_active = false
 	if game_started and not boss_spawned and formation_stage == 0 and not _is_transitioning: _on_enemy_spawn_timer_timeout()
@@ -2384,14 +2390,11 @@ func _spawn_ship(pos: Vector2, speed_override: float = 0.0, custom_scene: Packed
 	if s.has_method("reset_pool_state"):
 		s.reset_pool_state()
 	
-	# 1945-style: formation enemies at Mars+ get spread fan shots
-	if current_stage >= Stage.MARS and not (scene_to_use == enemy_ship_scene or scene_to_use == enemy_ship_2_scene or scene_to_use == enemy_ship_3_scene):
-		s.set_meta("use_spread_fan", true)
-	
 	return s
 
 func _spawn_single_meteor(pos: Vector2, speed_override: float = 0.0, target_scale: Vector2 = Vector2.ONE) -> MeteorProjectile:
-	if _jupiter_boss_defeated: return null
+	# Block meteors only during Ship_3 swarm phase; allow during meteor-wave cycle
+	if _jupiter_boss_defeated and _ship3_wave_count < 2: return null
 	if !meteor_projectile_scene: return null
 	
 	var m: Node

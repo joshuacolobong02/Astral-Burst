@@ -14,6 +14,8 @@ _No new issues._
 - **#043** — Edge warning indicators: red bar flash at screen edge before side-entering enemies
 - **#044** — Meteor wave system: 3-5 patterns in rapid bursts (0.4-0.8s apart), cooldown scales with stage
 - **#045** — Critical HP visuals: pulsing red tint + smoke particles when enemy HP < 20%
+- **#046** — Removed blanket spread fan from `_spawn_ship()` — was causing all formation enemies to fire triple lasers
+- **#047** — Fixed post-Jupiter 2+2 cycle: meteors now spawn properly during meteor-wave phase via `_is_ship3_meteor_phase()` helper
 
 ---
 
