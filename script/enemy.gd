@@ -15,6 +15,9 @@ enum ProjectileType { LASER, METEOR }
 @export var speed = 150
 @export var hp = 1
 @export var points = 100
+var _max_hp := 1           # Recorded at spawn for critical-HP effects
+var _is_critical := false   # True when HP < 20% — triggers red tint + smoke
+var _critical_smoke: CPUParticles2D = null
 
 var movement_strategy: MovementStrategy
 
@@ -89,6 +92,7 @@ func _ready():
 		_sprite_base_pos = sprite.position
 	
 	_apply_hit_shader()
+	_max_hp = hp  # snapshot starting HP for critical-state ratio
 	
 	# Initial player search
 	player = get_tree().get_first_node_in_group("player")
@@ -241,7 +245,12 @@ func _physics_process(delta):
 	if type == Type.STATIONARY and !is_dead and sprite:
 		var bob_offset = sin(Time.get_ticks_msec() * 0.003) * 2.0
 		sprite.position.y = _sprite_base_pos.y + bob_offset
-		
+	
+	# Critical HP pulsing red tint
+	if _is_critical and not is_dead:
+		var pulse = 0.6 + sin(Time.get_ticks_msec() * 0.008) * 0.4  # throb 0.2 ↔ 1.0
+		modulate = Color(1.0, pulse * 0.4, pulse * 0.3, 1.0)
+	
 	_clamp_to_screen()
 
 func _clamp_to_screen():
@@ -486,9 +495,44 @@ func take_damage(amount):
 		current_hit_tween.set_parallel(false)
 		current_hit_tween.tween_property(sprite, "scale", _base_scale, 0.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
+	# Critical HP state: red tint + smoke when below 20%
+	if not _is_critical and _max_hp > 1 and hp > 0 and hp <= int(_max_hp * 0.2):
+		_enter_critical_state()
+
 	if hp <= 0:
 		is_dead = true
+		_cleanup_critical()
 		killed.emit(points, global_position)
 		die()
 	else:
 		hit.emit()
+
+## Activates critical-HP visuals: continuous smoke + red pulse (handled in _process).
+func _enter_critical_state() -> void:
+	_is_critical = true
+	# Smoke trail particles
+	_critical_smoke = CPUParticles2D.new()
+	_critical_smoke.emitting = true
+	_critical_smoke.amount = 8
+	_critical_smoke.lifetime = 0.6
+	_critical_smoke.explosiveness = 0.0  # continuous
+	_critical_smoke.direction = Vector2(0, -1)
+	_critical_smoke.spread = 30.0
+	_critical_smoke.gravity = Vector2(0, -80)
+	_critical_smoke.initial_velocity_min = 20.0
+	_critical_smoke.initial_velocity_max = 50.0
+	_critical_smoke.scale_amount_min = 2.0
+	_critical_smoke.scale_amount_max = 4.0
+	_critical_smoke.color = Color(0.3, 0.3, 0.3, 0.6)  # dark smoke
+	_critical_smoke.z_index = 5
+	add_child(_critical_smoke)
+
+## Cleans up critical-state visuals on death.
+func _cleanup_critical() -> void:
+	_is_critical = false
+	modulate = Color.WHITE
+	if _critical_smoke and is_instance_valid(_critical_smoke):
+		_critical_smoke.emitting = false
+		# Let remaining particles fade, then remove
+		get_tree().create_timer(0.8).timeout.connect(_critical_smoke.queue_free, CONNECT_ONE_SHOT)
+		_critical_smoke = null

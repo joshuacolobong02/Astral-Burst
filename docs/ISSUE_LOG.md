@@ -13,6 +13,7 @@ _No new issues._
 - **#042** — Death debris particles: stage-coloured CPUParticles2D burst on every enemy kill
 - **#043** — Edge warning indicators: red bar flash at screen edge before side-entering enemies
 - **#044** — Meteor wave system: 3-5 patterns in rapid bursts (0.4-0.8s apart), cooldown scales with stage
+- **#045** — Critical HP visuals: pulsing red tint + smoke particles when enemy HP < 20%
 
 ---
 
