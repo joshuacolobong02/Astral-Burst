@@ -6,7 +6,7 @@ signal laser_shot(pos, direction)
 signal meteor_shot(pos, direction, scale)
 signal despawned(node)
 
-enum Type { LINEAR, ORBITAL, ELITE, INFINITY, SEEKER, STRATEGY, STRIKER, STATIONARY }
+enum Type { LINEAR, ORBITAL, ELITE, INFINITY, SEEKER, STRATEGY, STRIKER, STATIONARY, ROLLER, DIVER }
 @export var type: Type = Type.STATIONARY
 
 enum ProjectileType { LASER, METEOR }
@@ -19,7 +19,31 @@ enum ProjectileType { LASER, METEOR }
 var movement_strategy: MovementStrategy
 
 @onready var hp_label = $HPLabel
-@onready var sprite = $Sprite2D
+@onready var sprite: CanvasItem = _find_sprite()
+@onready var gun_muzzle_l: Marker2D = find_child("GunMuzzleL")
+@onready var gun_muzzle_r: Marker2D = find_child("GunMuzzleR")
+
+## Returns the left gun barrel global position, or global_position if no marker.
+var muzzle_pos_l: Vector2:
+	get:
+		if gun_muzzle_l and is_instance_valid(gun_muzzle_l):
+			return gun_muzzle_l.global_position
+		return global_position
+
+## Returns the right gun barrel global position, or global_position if no marker.
+var muzzle_pos_r: Vector2:
+	get:
+		if gun_muzzle_r and is_instance_valid(gun_muzzle_r):
+			return gun_muzzle_r.global_position
+		return global_position
+
+func _find_sprite() -> CanvasItem:
+	if has_node("Sprite2D"):
+		return $Sprite2D
+	for child in get_children():
+		if child is AnimatedSprite2D or child is Sprite2D:
+			return child
+	return null
 
 var is_dead = false
 var is_spawning = false
@@ -36,6 +60,21 @@ var velocity: Vector2 = Vector2.ZERO
 var player: Node2D
 var ai_shoot_timer := 0.0
 @export var ai_shoot_interval := 1.5
+
+# Ship attack pattern state (AnimatedSprite2D enemies only)
+var _ship_shot_count := 0
+var _burst_remaining := 0
+var _burst_barrel_toggle := false  # alternates L/R barrel during burst
+var _burst_dir := Vector2.DOWN
+var _burst_timer := 0.0
+@export var ship_fire_frame := 0  ## Animation frame when the gun barrels are visible (triggers laser)
+
+# DIVER state machine
+enum DiverState { HOLD, DIVING, RETURNING }
+var _diver_state := DiverState.HOLD
+var _dive_timer := 0.0
+var _formation_pos := Vector2.ZERO  # assigned formation position
+var _dive_tween: Tween = null
 
 static var _cached_viewport_rect: Rect2
 static var _last_rect_update := -1
@@ -54,8 +93,11 @@ func _ready():
 	# Initial player search
 	player = get_tree().get_first_node_in_group("player")
 	
-	# Randomize first shot
-	ai_shoot_timer = randf_range(0.5, ai_shoot_interval)
+	# Ship enemies fire on animation frame; others use timer
+	if sprite is AnimatedSprite2D:
+		sprite.frame_changed.connect(_on_ship_frame_changed)
+	else:
+		ai_shoot_timer = randf_range(0.5, ai_shoot_interval)
 	
 	reset_pool_state()
 
@@ -74,6 +116,27 @@ func reset_pool_state():
 		sprite.modulate = Color.WHITE
 		sprite.set_instance_shader_parameter("hit_strength", 0.0)
 		sprite.set_instance_shader_parameter("outline_width", 0.0)
+	_ship_shot_count = 0
+	_burst_remaining = 0
+	_burst_timer = 0.0
+	_diver_state = DiverState.HOLD
+	_dive_timer = randf_range(2.0, 5.0)
+	if _dive_tween and _dive_tween.is_valid(): _dive_tween.kill()
+	# Brief white flash on every spawn / pool re-entry
+	flash_spawn()
+
+## Spawn flash: ramp self_modulate WHITE → normal over 0.4 s
+func flash_spawn() -> void:
+	self_modulate = Color(2.0, 2.0, 2.0, 1.0)  # over-bright white
+	var t := create_tween()
+	t.tween_property(self, "self_modulate", Color.WHITE, 0.4).set_trans(Tween.TRANS_SINE)
+
+## Hit flash: pulse self_modulate pure white → normal over 0.15 s.
+## Call this from take_damage() INSTEAD of or in ADDITION to the shader pulse.
+func flash_hit_white() -> void:
+	self_modulate = Color(3.0, 3.0, 3.0, 1.0)  # extreme white pop
+	var t := create_tween()
+	t.tween_property(self, "self_modulate", Color.WHITE, 0.15).set_trans(Tween.TRANS_QUAD)
 
 func _apply_hit_shader():
 	if sprite:
@@ -157,15 +220,40 @@ func _physics_process(delta):
 	else:
 		_apply_default_movement(delta)
 				
-	if type != Type.LINEAR:
+	# Non-ship enemies use timer-based firing
+	if type != Type.LINEAR and not (sprite is AnimatedSprite2D):
 		ai_shoot_timer -= delta
 		if ai_shoot_timer <= 0:
 			shoot()
 			ai_shoot_timer = ai_shoot_interval
+
+	# Burst fire follow-up shots (Pattern C)
+	if _burst_remaining > 0:
+		_burst_timer -= delta
+		if _burst_timer <= 0:
+			# Alternate between left and right barrel for burst shots
+			var burst_pos = muzzle_pos_l if _burst_barrel_toggle else muzzle_pos_r
+			_burst_barrel_toggle = !_burst_barrel_toggle
+			laser_shot.emit(burst_pos, _burst_dir)
+			_burst_remaining -= 1
+			_burst_timer = 0.12  # rapid interval between burst shots
 			
 	if type == Type.STATIONARY and !is_dead and sprite:
 		var bob_offset = sin(Time.get_ticks_msec() * 0.003) * 2.0
 		sprite.position.y = _sprite_base_pos.y + bob_offset
+		
+	_clamp_to_screen()
+
+func _clamp_to_screen():
+	if is_dead or is_spawning: return
+	
+	# FleetController handles its own bounds; ROLLER/DIVER wrap instead of clamping
+	var parent = get_parent()
+	if parent is FleetController or type == Type.ROLLER or type == Type.DIVER:
+		return
+		
+	# Viewport is 402px wide. Boundaries are 20 and 382.
+	global_position.x = clamp(global_position.x, 20.0, 382.0)
 
 func _apply_default_movement(delta):
 	match type:
@@ -194,6 +282,114 @@ func _apply_default_movement(delta):
 				rotation = lerp_angle(rotation, velocity.x * 0.005, delta * 5.0)
 			else:
 				global_position.y += speed * delta
+		Type.ROLLER:
+			# Move continuously left; wrap right when off-screen left
+			global_position.x -= speed * delta
+			var view_w = get_viewport_rect().size.x
+			if global_position.x < -80:
+				global_position.x = view_w + 80
+		Type.DIVER:
+			_update_diver(delta)
+
+## DIVER state machine: HOLD → DIVING → RETURNING → HOLD (loop)
+func _update_diver(delta: float) -> void:
+	match _diver_state:
+		DiverState.HOLD:
+			# Gently bob at formation position
+			var bob = sin(Time.get_ticks_msec() * 0.003 + float(get_index()) * 1.5) * 3.0
+			global_position = global_position.lerp(_formation_pos + Vector2(0, bob), delta * 4.0)
+			# Count down to next dive
+			_dive_timer -= delta
+			if _dive_timer <= 0:
+				_start_dive()
+		DiverState.DIVING:
+			pass  # Tween handles movement
+		DiverState.RETURNING:
+			pass  # Tween handles movement
+
+func _start_dive() -> void:
+	_diver_state = DiverState.DIVING
+	if _dive_tween and _dive_tween.is_valid(): _dive_tween.kill()
+	
+	var view_size = get_viewport_rect().size
+	# Pick a target near the player or center-bottom if no player
+	var dive_target := Vector2(view_size.x / 2.0, view_size.y + 60)
+	if is_instance_valid(player):
+		dive_target = Vector2(player.global_position.x, view_size.y + 60)
+	
+	# Curve control point — swoop sideways then down
+	var side = 1.0 if global_position.x < view_size.x / 2.0 else -1.0
+	var control = Vector2(
+		global_position.x + side * randf_range(80, 160),
+		(global_position.y + dive_target.y) / 2.0
+	)
+	
+	var start_pos = global_position
+	_dive_tween = create_tween()
+	_dive_tween.tween_method(func(t: float):
+		if is_dead: return
+		# Quadratic Bezier: start → control → target
+		var a = start_pos.lerp(control, t)
+		var b = control.lerp(dive_target, t)
+		var pos = a.lerp(b, t)
+		global_position = pos
+		# Face movement direction
+		var next_t = minf(t + 0.02, 1.0)
+		var na = start_pos.lerp(control, next_t)
+		var nb = control.lerp(dive_target, next_t)
+		var next_pos = na.lerp(nb, next_t)
+		var dir = (next_pos - pos).normalized()
+		if dir.length() > 0.01:
+			rotation = dir.angle() + PI/2
+	, 0.0, 1.0, 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	
+	_dive_tween.tween_callback(_start_return)
+
+func _start_return() -> void:
+	_diver_state = DiverState.RETURNING
+	if _dive_tween and _dive_tween.is_valid(): _dive_tween.kill()
+	
+	var view_size = get_viewport_rect().size
+	# Re-enter from top, offset horizontally
+	global_position = Vector2(_formation_pos.x + randf_range(-60, 60), -60)
+	
+	var start_pos = global_position
+	var target = _formation_pos
+	# Curve control — swoop in from the side
+	var side = 1.0 if randf() > 0.5 else -1.0
+	var control = Vector2(
+		start_pos.x + side * randf_range(60, 120),
+		(start_pos.y + target.y) / 2.0
+	)
+	
+	_dive_tween = create_tween()
+	_dive_tween.tween_method(func(t: float):
+		if is_dead: return
+		var a = start_pos.lerp(control, t)
+		var b = control.lerp(target, t)
+		var pos = a.lerp(b, t)
+		global_position = pos
+		var next_t = minf(t + 0.02, 1.0)
+		var na = start_pos.lerp(control, next_t)
+		var nb = control.lerp(target, next_t)
+		var next_pos = na.lerp(nb, next_t)
+		var dir = (next_pos - pos).normalized()
+		if dir.length() > 0.01:
+			rotation = dir.angle() + PI/2
+	, 0.0, 1.0, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	
+	_dive_tween.tween_callback(func():
+		_diver_state = DiverState.HOLD
+		_dive_timer = randf_range(3.0, 6.0)  # Staggered cooldown before next dive
+		rotation = 0.0
+	)
+
+## Called by AnimatedSprite2D.frame_changed — fires laser on the gun-visible frame.
+func _on_ship_frame_changed():
+	if is_dead or is_spawning: return
+	var anim_sprite = sprite as AnimatedSprite2D
+	if anim_sprite and anim_sprite.frame == ship_fire_frame:
+		shoot()
 
 func shoot():
 	if is_dead or is_spawning: return
@@ -213,24 +409,51 @@ func shoot():
 	if projectile_type == ProjectileType.METEOR:
 		meteor_shot.emit(global_position, dir, Vector2.ONE)
 	else:
-		laser_shot.emit(global_position, dir)
+		# Enemy ship (AnimatedSprite2D): fire one shot from each gun barrel
+		if sprite is AnimatedSprite2D:
+			laser_shot.emit(muzzle_pos_l, dir)
+			laser_shot.emit(muzzle_pos_r, dir)
+		elif has_meta("use_spread_fan") and get_meta("use_spread_fan"):
+			# 1945-style 3-bullet fan: center + ±15°
+			laser_shot.emit(muzzle_pos_l, dir)
+			laser_shot.emit(muzzle_pos_l, dir.rotated(deg_to_rad(15.0)))
+			laser_shot.emit(muzzle_pos_l, dir.rotated(deg_to_rad(-15.0)))
+		else:
+			laser_shot.emit(muzzle_pos_l, dir)
+	
+	# ── Shooting recoil + flash ──
+	if sprite and not is_dead:
+		var recoil_tween = create_tween()
+		sprite.modulate = Color(3.0, 3.0, 3.0, 1.0)  # bright white flash
+		recoil_tween.tween_property(sprite, "scale", _base_scale * 1.15, 0.04).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		recoil_tween.tween_property(sprite, "scale", _base_scale, 0.1).set_trans(Tween.TRANS_SINE)
+		recoil_tween.parallel().tween_property(sprite, "modulate", Color.WHITE, 0.1).set_trans(Tween.TRANS_QUAD)
 
 func die():
 	if current_hit_tween: current_hit_tween.kill()
-	despawned.emit(self)
-	hide()
-	set_process(false)
+	is_dead = true
 	set_physics_process(false)
 	set_deferred("monitoring", false)
 	set_deferred("monitorable", false)
 	
-	var game = get_tree().current_scene
-	if game and "pool_manager" in game and is_instance_valid(game.pool_manager):
-		game.pool_manager.return_to_pool(self, scene_file_path)
-	else:
-		queue_free()
+	# Quick fade-out — explosion is handled by game.gd _on_enemy_killed
+	var death_tween = create_tween()
+	death_tween.tween_property(self, "modulate:a", 0.0, 0.15).set_trans(Tween.TRANS_QUAD)
+	death_tween.tween_callback(func():
+		despawned.emit(self)
+		hide()
+		scale = Vector2.ONE
+		modulate.a = 1.0
+		set_process(false)
+		var game = get_tree().current_scene
+		if game and "pool_manager" in game and is_instance_valid(game.pool_manager):
+			game.pool_manager.return_to_pool(self, scene_file_path)
+		else:
+			queue_free()
+	)
 
 func _on_visible_on_screen_notifier_2d_screen_exited():
+	if type == Type.ROLLER or type == Type.DIVER: return  # These wrap, don't die off-screen
 	die()
 
 func _on_body_entered(body):
@@ -247,9 +470,9 @@ func _on_body_entered(body):
 func take_damage(amount):
 	if is_dead or is_spawning: return
 	hp -= amount
+	flash_hit_white()  # self_modulate white pop for maximum visibility
 	if hp_label:
-		hp_label.text = str(hp)
-		hp_label.visible = true
+		hp_label.visible = false  # never show HP number on enemy
 	
 	if sprite:
 		if current_hit_tween: current_hit_tween.kill()
