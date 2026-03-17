@@ -59,14 +59,20 @@ func _setup_smoke_trail() -> void:
 	_smoke_trail.color_ramp = smoke_grad
 	add_child(_smoke_trail)
 
-## Heat shimmer aura — pulsing glow ring around the meteor sprite
+## Heat shimmer aura — subtle pulsing glow ring around the meteor
 func _setup_heat_aura() -> void:
+	# Procedural radial gradient — tiny warm glow, not the rock texture
+	var g = Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
+	g.colors = PackedColorArray([Color(1.0, 0.6, 0.2, 0.5), Color(1.0, 0.4, 0.1, 0.2), Color(1, 1, 1, 0)])
+	var tex = GradientTexture2D.new()
+	tex.gradient = g; tex.width = 32; tex.height = 32
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5); tex.fill_to = Vector2(0.5, 0.0)
 	_heat_aura = Sprite2D.new()
-	# Reuse the meteor's own texture as a soft glow backdrop
-	if sprite and sprite.texture:
-		_heat_aura.texture = sprite.texture
-	_heat_aura.scale = Vector2(1.5, 1.5)
-	_heat_aura.modulate = Color(1.0, 0.5, 0.1, 0.35)
+	_heat_aura.texture = tex
+	_heat_aura.scale = Vector2(0.5, 0.5)
+	_heat_aura.modulate = Color(1.0, 0.5, 0.1, 0.25)
 	_heat_aura.z_index = -1
 	add_child(_heat_aura)
 
@@ -103,14 +109,14 @@ func _physics_process(delta):
 		trail.scale_amount_max = lerp(0.08, 0.2, speed_t)
 		trail.initial_velocity_max = lerp(60.0, 150.0, speed_t)
 	
-	# Glow pulse + heat aura pulse
+	# Glow pulse + heat aura pulse (subtle)
 	if glow:
 		_glow_pulse_time += delta * 4.0
 		glow.energy = 1.0 + sin(_glow_pulse_time) * 0.4
 	if _heat_aura:
-		var pulse = 1.3 + sin(_glow_pulse_time * 1.5) * 0.3
+		var pulse = 0.5 + sin(_glow_pulse_time * 1.5) * 0.1
 		_heat_aura.scale = Vector2(pulse, pulse)
-		_heat_aura.modulate.a = 0.25 + sin(_glow_pulse_time * 2.0) * 0.1
+		_heat_aura.modulate.a = 0.15 + sin(_glow_pulse_time * 2.0) * 0.05
 
 func update_movement(delta):
 	if movement_strategy:
