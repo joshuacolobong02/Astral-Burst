@@ -155,6 +155,7 @@ var _pattern_meteor_timer := 15.0  # First pattern after 15s
 var _boost_drop_timer := 0.0
 var _meteor_wave_active := false    # True while a meteor wave burst is in progress
 var _meteor_wave_timer := 8.0      # Countdown to next meteor wave (first after 8s)
+var _ship3_wave_count := 0          # Tracks Ship_3 swarm waves (max 2, then back to meteors)
 var _boosts_paused := false  # True after Jupiter boss defeat, cleared at Saturn
 
 # ── Rapid-Kill Combo ──
@@ -876,6 +877,7 @@ func reset_game_state():
 	_wave_active = false; _is_waiting_for_next_wave = false; formation_stage = 0; time_elapsed = 0.0
 	_rapid_kill_count = 0; _rapid_kill_timer = 0.0
 	_meteor_wave_active = false; _meteor_wave_timer = 8.0
+	_ship3_wave_count = 0
 	_player_has_permanent_laser = false
 	# Full intro cleanup
 	intro_active = false; _intro_elapsed = 0.0; _intro_meteor_cooldown = 0.0
@@ -2101,9 +2103,21 @@ func add_score(amount: int): self.score += amount
 func _on_enemy_spawn_timer_timeout() -> void:
 	if not formations_enabled: return
 	if boss_spawned or formation_stage > 0 or _is_transitioning: return
-	# After Jupiter boss: only Ship_3 formations, skip non-Ship_3 patterns
+	# After Jupiter boss: alternate 2 Ship_3 swarm waves, then 2 normal meteor waves
 	if _jupiter_boss_defeated and current_stage == Stage.JUPITER:
-		spawn_formation()
+		if _ship3_wave_count < 2:
+			# Ship_3 swarm wave
+			spawn_formation()
+			_ship3_wave_count += 1
+		else:
+			# Normal meteor formation wave (back to regular patterns)
+			var pattern_name = WAVE_SEQUENCE[formation_counter % WAVE_SEQUENCE.size()]
+			formation_counter += 1
+			spawn_meteor_formation(pattern_name)
+			_ship3_wave_count += 1
+			# After 2 Ship_3 + 2 meteor waves, reset cycle
+			if _ship3_wave_count >= 4:
+				_ship3_wave_count = 0
 		timer.stop()
 		_wave_active = true
 		return
@@ -2132,8 +2146,8 @@ func _get_formation_scene(is_leader: bool = false) -> PackedScene:
 			return large_enemy_scene if is_leader else moon_enemy_1
 
 func spawn_meteor_formation(type: String):
-	# After Jupiter boss: only Ship_3 formations, no regular enemies or meteors
-	if _jupiter_boss_defeated:
+	# After Jupiter boss: redirect to Ship_3 swarm only during Ship_3 phase (count < 2)
+	if _jupiter_boss_defeated and _ship3_wave_count < 2:
 		spawn_formation()
 		return
 	var view_size = get_viewport_rect().size
