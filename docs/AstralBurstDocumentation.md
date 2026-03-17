@@ -81,17 +81,17 @@
 
 Score thresholds are checked every time `self.score` is set (via the `set` property hook → `check_stage_transition()`). Transitions use a 5-second `Tween`-based background fade before spawning the boss.
 
-| # | Stage | Score Threshold | Boss Scene |
-| :--- | :--- | :--- | :--- |
-| 1 | **SPACE** | 0 pts (Start) | — |
-| 2 | **MOON** | 5,000 pts | `moon_boss.tscn` |
-| 3 | **MARS** | 12,000 pts | `mars_guardian.tscn` |
-| 4 | **JUPITER** | 27,000 pts | `jupiter_boss.tscn` |
-| 5 | **SATURN** | 43,000 pts | `saturn_boss.tscn` |
-| 6 | **URANUS** | 52,000 pts | `uranus_boss.tscn` |
-| 7 | **NEPTUNE** | 64,000 pts | `neptune_boss.tscn` |
-| 8 | **SCATTERED DISC** | 75,000 pts | `scattered_boss.tscn` |
-| 9 | **ICE PLANET** | 85,000 pts | `oort_boss.tscn` |
+| # | Stage | Score Threshold | Gap | Boss Scene |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | **SPACE** | 0 pts (Start) | — | — |
+| 2 | **MOON** | 5,000 pts | 5k | `moon_boss.tscn` |
+| 3 | **MARS** | 12,000 pts | 7k | `mars_guardian.tscn` |
+| 4 | **JUPITER** | 27,000 pts | 15k | `jupiter_boss.tscn` |
+| 5 | **SATURN** | 43,000 pts | 16k | `saturn_boss.tscn` |
+| 6 | **URANUS** | 55,000 pts | 12k | `uranus_boss.tscn` |
+| 7 | **NEPTUNE** | 68,000 pts | 13k | `neptune_boss.tscn` |
+| 8 | **SCATTERED DISC** | 82,000 pts | 14k | `scattered_boss.tscn` |
+| 9 | **ICE PLANET** | 100,000 pts | 18k | `oort_boss.tscn` |
 
 **Post-Boss Flow:** After a boss is killed (`points >= 500`), the game:
 1. Drops a **Combo Gift** at the boss's location.
