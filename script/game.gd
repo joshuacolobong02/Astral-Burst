@@ -153,6 +153,8 @@ var _ambient_meteor_timer = 0.0
 var _jupiter_boss_defeated := false
 var _pattern_meteor_timer := 15.0  # First pattern after 15s
 var _boost_drop_timer := 0.0
+var _meteor_wave_active := false    # True while a meteor wave burst is in progress
+var _meteor_wave_timer := 8.0      # Countdown to next meteor wave (first after 8s)
 var _boosts_paused := false  # True after Jupiter boss defeat, cleared at Saturn
 
 # ── Rapid-Kill Combo ──
@@ -503,14 +505,10 @@ func _process(delta):
 		return  # skip all wave / ambient / timer logic below
 
 	if not boss_spawned and formation_stage == 0 and not _is_transitioning:
-		_ambient_meteor_timer -= delta
-		if _ambient_meteor_timer <= 0 and not _jupiter_boss_defeated:
-			_spawn_ambient_meteor(); _ambient_meteor_timer = randf_range(1.5, 4.0)
-		# Periodic patterned meteor drops
-		_pattern_meteor_timer -= delta
-		if _pattern_meteor_timer <= 0 and not _jupiter_boss_defeated:
-			_spawn_patterned_meteor_drop()
-			_pattern_meteor_timer = randf_range(12.0, 20.0)
+		if not _jupiter_boss_defeated and not _meteor_wave_active:
+			_meteor_wave_timer -= delta
+			if _meteor_wave_timer <= 0:
+				_run_meteor_wave()
 	var min_wait = 1.8
 	if timer.wait_time > min_wait: timer.wait_time -= delta * 0.01
 	elif timer.wait_time < min_wait: timer.wait_time = min_wait
@@ -802,6 +800,31 @@ func _get_wave_gap() -> float:
 	var stage_reduction := float(current_stage) * 0.4  # 0.4s shorter per stage
 	return maxf(base_gap - stage_reduction, 2.0)        # floor at 2.0s
 
+## Meteor Wave Burst — spawns 3-5 patterns in rapid succession, then gap.
+## Creates the 1945-style rhythm: intense burst → breathing room → next burst.
+func _run_meteor_wave() -> void:
+	if _meteor_wave_active or _jupiter_boss_defeated or boss_spawned: return
+	_meteor_wave_active = true
+	
+	var wave_count := randi_range(3, 5)  # patterns per wave
+	var burst_interval := randf_range(0.4, 0.8)  # time between each pattern in the burst
+	
+	for i in range(wave_count):
+		if not game_started or boss_spawned or _is_transitioning or _jupiter_boss_defeated:
+			break
+		# Alternate between ambient patterns and patterned drops for variety
+		if i % 2 == 0:
+			_spawn_ambient_meteor()
+		else:
+			_spawn_patterned_meteor_drop()
+		await get_tree().create_timer(burst_interval).timeout
+	
+	_meteor_wave_active = false
+	# Next wave gap: shorter as stages progress (1945-style escalation)
+	var base_gap := randf_range(6.0, 10.0)
+	var stage_reduction := float(current_stage) * 0.6
+	_meteor_wave_timer = maxf(base_gap - stage_reduction, 3.0)
+
 func _start_wave_gap():
 	_is_waiting_for_next_wave = true
 	
@@ -852,6 +875,7 @@ func reset_game_state():
 	Engine.time_scale = 1.0; get_tree().paused = false; formation_counter = 0; _is_transitioning = false; _boost_drop_timer = -1.0; seed(42)
 	_wave_active = false; _is_waiting_for_next_wave = false; formation_stage = 0; time_elapsed = 0.0
 	_rapid_kill_count = 0; _rapid_kill_timer = 0.0
+	_meteor_wave_active = false; _meteor_wave_timer = 8.0
 	_player_has_permanent_laser = false
 	# Full intro cleanup
 	intro_active = false; _intro_elapsed = 0.0; _intro_meteor_cooldown = 0.0

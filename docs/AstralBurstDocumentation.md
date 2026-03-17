@@ -167,9 +167,17 @@ The game cycles through a deterministic **16-element** sequence, repeating infin
 - **Wave-Clear Celebration:** Gold screen flash + "WAVE CLEARED!" banner + 4-6 bonus coins on clearing a swarm wave.
 - **HUD Combo Label:** Centered "×N!" pop-in display with TRANS_BACK animation, auto-fades after 1.0s.
 
-### 3.3 Ambient Meteor System
+### 3.3 Ambient Meteor Wave System
 
-Spawns between waves only (not during boss fights or stage transitions). Interval: **1.5 – 4.0s** (`randf_range`).
+Meteors now spawn in **organized wave bursts** (1945-style) instead of scattered individual spawns. The `_run_meteor_wave()` function fires 3–5 patterns in rapid succession (0.4–0.8s apart), then sets a cooldown before the next wave.
+
+- **Wave size:** 3–5 patterns per burst (alternating `_spawn_ambient_meteor()` and `_spawn_patterned_meteor_drop()`)
+- **Burst interval:** 0.4–0.8s between patterns within a wave
+- **Cooldown:** `max(randf(6.0, 10.0) - stage_index × 0.6, 3.0)` seconds — shorter at later stages
+- **First wave:** 8 seconds after game start
+- **Suppressed during:** boss fights, stage transitions, post-Jupiter
+
+Spawns between waves only (not during boss fights or stage transitions).
 
 11 randomized micro-patterns (pattern_type 0–10):
 
