@@ -87,11 +87,11 @@ Score thresholds are checked every time `self.score` is set (via the `set` prope
 | 2 | **MOON** | 5,000 pts | 5k | `moon_boss.tscn` |
 | 3 | **MARS** | 12,000 pts | 7k | `mars_guardian.tscn` |
 | 4 | **JUPITER** | 55,000 pts | 43k | `jupiter_boss.tscn` |
-| 5 | **SATURN** | 80,000 pts | 25k | `saturn_boss.tscn` |
-| 6 | **URANUS** | 105,000 pts | 25k | `uranus_boss.tscn` |
-| 7 | **NEPTUNE** | 130,000 pts | 25k | `neptune_boss.tscn` |
-| 8 | **SCATTERED DISC** | 155,000 pts | 25k | `scattered_boss.tscn` |
-| 9 | **ICE PLANET** | 180,000 pts | 25k | `oort_boss.tscn` |
+| 5 | **SATURN** | 98,000 pts | 43k | `saturn_boss.tscn` |
+| 6 | **URANUS** | 141,000 pts | 43k | `uranus_boss.tscn` |
+| 7 | **NEPTUNE** | 184,000 pts | 43k | `neptune_boss.tscn` |
+| 8 | **SCATTERED DISC** | 227,000 pts | 43k | `scattered_boss.tscn` |
+| 9 | **ICE PLANET** | 270,000 pts | 43k | `oort_boss.tscn` |
 
 **Post-Boss Flow:** After a boss is killed (`points >= 500`), the game:
 1. Drops a **Combo Gift** at the boss's location.
