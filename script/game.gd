@@ -1363,12 +1363,12 @@ func check_stage_transition():
 	# During intro, Moon transition is handled by _start_moon_transition()
 	if intro_active: return
 	var next_stage = current_stage
-	if score >= 100000: next_stage = Stage.ICE_PLANET
-	elif score >= 82000: next_stage = Stage.SCATTERED
-	elif score >= 68000: next_stage = Stage.NEPTUNE
-	elif score >= 55000: next_stage = Stage.URANUS
-	elif score >= 43000: next_stage = Stage.SATURN
-	elif score >= 27000: next_stage = Stage.JUPITER
+	if score >= 180000: next_stage = Stage.ICE_PLANET
+	elif score >= 155000: next_stage = Stage.SCATTERED
+	elif score >= 130000: next_stage = Stage.NEPTUNE
+	elif score >= 105000: next_stage = Stage.URANUS
+	elif score >= 80000: next_stage = Stage.SATURN
+	elif score >= 55000: next_stage = Stage.JUPITER
 	elif score >= 12000: next_stage = Stage.MARS
 	elif score >= 5000: next_stage = Stage.MOON
 	if next_stage > current_stage: transition_to_stage(next_stage)
