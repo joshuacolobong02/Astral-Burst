@@ -16,7 +16,7 @@ var time_passed: float = 0.0
 
 var movement_strategy: MovementStrategy = SimpleMovement.new()
 
-var explosion_scene = preload("res://scene/explode_animate.tscn")
+var explosion_scene = preload("res://scene/explosion.tscn")
 @onready var sprite = $Sprite2D
 @onready var trail = $Trail
 @onready var glow = $PointLight2D
