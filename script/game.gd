@@ -540,7 +540,7 @@ func _spawn_ambient_meteor():
 	if _jupiter_boss_defeated and not _is_ship3_meteor_phase(): return
 	var view_size = get_viewport_rect().size
 	var cx = view_size.x / 2.0
-	var pattern_type = randi() % 14
+	var pattern_type = randi() % 18
 	match pattern_type:
 		# ── 0: Solo lone wolf – one big slow rock
 		0:
@@ -646,6 +646,42 @@ func _spawn_ambient_meteor():
 			var m2 = _create_ambient_meteor(Vector2(randf_range(cx + 40, view_size.x - 30), -60), randf_range(1.2, 1.5), randf_range(380, 500))
 			if m1: m1.rotation_speed = randf_range(3.0, 6.0)
 			if m2: m2.rotation_speed = randf_range(-6.0, -3.0)
+
+		# ── 14: Spiral funnel – swirling inward spiral
+		14:
+			var scx = view_size.x / 2.0
+			for i in range(8):
+				var angle = i * 0.8
+				var radius = 140.0 - i * 15.0
+				var m = _create_ambient_meteor(Vector2(scx + cos(angle) * radius, -60 - i * 50), randf_range(0.7, 1.0))
+				if m: m.speed = randf_range(180, 260); m.rotation_speed = randf_range(2.0, 5.0)
+
+		# ── 15: Cross barrage – plus-sign pattern from above
+		15:
+			var ccx = view_size.x / 2.0
+			# Vertical line
+			for i in range(5):
+				_create_ambient_meteor(Vector2(ccx, -50 - i * 60), randf_range(0.8, 1.1))
+			# Horizontal line centered at the middle of the vertical
+			for i in range(5):
+				if i == 2: continue  # skip center (already placed)
+				_create_ambient_meteor(Vector2(ccx + (i - 2) * 65, -170), randf_range(0.8, 1.1))
+
+		# ── 16: Cascade staircase – L→R diagonal staircase
+		16:
+			var from_left2 = randf() < 0.5
+			for i in range(6):
+				var x = (50 + i * 65) if from_left2 else (view_size.x - 50 - i * 65)
+				_create_ambient_meteor(Vector2(x, -50 - i * 45), randf_range(0.8, 1.1), randf_range(200, 280))
+
+		# ── 17: Shotgun blast – tight cone from one point
+		17:
+			var origin_x = randf_range(100, view_size.x - 100)
+			for i in range(7):
+				var spread_angle = randf_range(-0.35, 0.35)
+				var dir = Vector2(spread_angle, 1.0).normalized()
+				var m = _create_ambient_meteor(Vector2(origin_x, -80), randf_range(0.6, 1.0), randf_range(250, 400))
+				if m: m.direction = dir; m.rotation_speed = randf_range(-4.0, 4.0)
 	
 	# After Mars: also drop falling EnemyShip_2 laser projectiles (30% chance per spawn)
 	# Stop after Jupiter boss is defeated
@@ -744,9 +780,9 @@ func _spawn_mini_ship(target: Vector2, _fly_in_time: float):
 		s.reset_pool_state()
 
 func _spawn_patterned_meteor_drop():
-	if _jupiter_boss_defeated: return
+	if _jupiter_boss_defeated and not _is_ship3_meteor_phase(): return
 	var view_size = get_viewport_rect().size
-	var pattern = randi() % 6
+	var pattern = randi() % 10
 	match pattern:
 		# ── WALL: full-width row of meteors sweeping down
 		0:
@@ -798,6 +834,42 @@ func _spawn_patterned_meteor_drop():
 				for i in range(5):
 					var m = _create_ambient_meteor(Vector2(offset + i * 80, -60 - row * 100), randf_range(0.8, 1.1))
 					if m: m.speed = randf_range(210, 290)
+		# ── FUNNEL: converging V from screen edges
+		6:
+			for i in range(5):
+				var m1 = _create_ambient_meteor(Vector2(20 + i * 25, -60 - i * 70), randf_range(0.8, 1.1))
+				var m2 = _create_ambient_meteor(Vector2(view_size.x - 20 - i * 25, -60 - i * 70), randf_range(0.8, 1.1))
+				if m1: m1.direction = Vector2(0.25, 1.0).normalized(); m1.speed = randf_range(220, 300)
+				if m2: m2.direction = Vector2(-0.25, 1.0).normalized(); m2.speed = randf_range(220, 300)
+		# ── DOUBLE HELIX: two mirror-image counter-rotating spirals
+		7:
+			var cx = view_size.x / 2.0
+			for i in range(10):
+				var angle = i * 0.6
+				var r = 30.0 + i * 12.0
+				var m1 = _create_ambient_meteor(Vector2(cx + cos(angle) * r, -60 - i * 55), randf_range(0.7, 1.0))
+				var m2 = _create_ambient_meteor(Vector2(cx - cos(angle) * r, -60 - i * 55), randf_range(0.7, 1.0))
+				if m1: m1.speed = randf_range(200, 270)
+				if m2: m2.speed = randf_range(200, 270)
+		# ── STAGGERED COLUMNS: 4 columns dropping at different speeds
+		8:
+			for col in range(4):
+				var x = 60 + col * 100
+				for row in range(3):
+					var m = _create_ambient_meteor(Vector2(x + randf_range(-10, 10), -60 - row * 90), randf_range(0.7, 1.0))
+					if m: m.speed = randf_range(180 + col * 30, 240 + col * 30)
+		# ── BOWLING PINS: triangle formation
+		9:
+			var cx = view_size.x / 2.0
+			var rows = [1, 2, 3, 4]
+			var y_start = -60.0
+			for row_i in range(rows.size()):
+				var count = rows[row_i]
+				var row_width = (count - 1) * 55.0
+				for i in range(count):
+					var x = cx - row_width / 2.0 + i * 55.0
+					var m = _create_ambient_meteor(Vector2(x, y_start - row_i * 65), randf_range(0.8, 1.1))
+					if m: m.speed = randf_range(190, 250)
 
 ## Returns the inter-wave gap in seconds.  Shrinks with stage depth (1945-style pacing).
 func _get_wave_gap() -> float:
