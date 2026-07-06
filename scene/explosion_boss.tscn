@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bhcgy7xm1kp24"]
 
-[ext_resource type="Texture2D" uid="uid://dtkrltvwd8ahx" path="res://asset/PNG/Effects/BossExplosion.png" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://cdih1ndqx7hyv" path="res://asset/PNG/Effects/BossExplosion.png" id="1_tex"]
 [ext_resource type="Script" uid="uid://dsqfnekf0cpxg" path="res://script/explode_animate.gd" id="2_script"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1"]
@@ -34,7 +34,7 @@ animations = [{
 
 [sub_resource type="Gradient" id="Gradient_boss"]
 offsets = PackedFloat32Array(0, 0.28, 0.65, 1)
-colors = PackedColorArray(1, 1, 1, 1, 1, 0.8, 0.2, 1, 0.8, 0.2, 0.1, 1, 0.2, 0.0, 0.0, 0)
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.8, 0.2, 1, 0.8, 0.2, 0.1, 1, 0.2, 0, 0, 0)
 
 [node name="ExplosionBoss" type="Node2D" unique_id=1034909684]
 script = ExtResource("2_script")
@@ -44,12 +44,12 @@ sprite_frames = SubResource("SpriteFrames_boss")
 animation = &"explosion_boss"
 autoplay = "explosion_boss"
 
-[node name="Sparks" type="CPUParticles2D" parent="."]
+[node name="Sparks" type="CPUParticles2D" parent="." unique_id=1586136979]
 emitting = false
 amount = 150
+lifetime = 1.5
 one_shot = true
 explosiveness = 0.9
-lifetime = 1.5
 spread = 180.0
 gravity = Vector2(0, 0)
 initial_velocity_min = 200.0

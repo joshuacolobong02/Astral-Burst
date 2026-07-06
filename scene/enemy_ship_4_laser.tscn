@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://d4ship4laser"]
+
+[ext_resource type="Script" uid="uid://c4siutlhek33g" path="res://script/enemy_laser.gd" id="1_laser"]
+[ext_resource type="Texture2D" path="res://asset/PNG/Lasers/EnemyShip_4_Laser.png" id="2_tex"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_laser"]
+radius = 7.0
+height = 48.0
+
+[node name="EnemyShip4Laser" type="Area2D"]
+collision_layer = 16
+script = ExtResource("1_laser")
+use_natural_color = true
+indestructible = true
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, 22)
+rotation = 3.1415927
+scale = Vector2(0.7, 0.9)
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CapsuleShape2D_laser")
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="."]
+rect = Rect2(-8, -30, 16, 60)
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="screen_exited" from="VisibleOnScreenNotifier2D" to="." method="_on_visible_on_screen_notifier_2d_screen_exited"]

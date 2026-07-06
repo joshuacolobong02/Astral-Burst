@@ -16,14 +16,20 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 config/name="Astral Burst"
 run/main_scene="uid://cc503fq2eocem"
-config/features=PackedStringArray("4.3", "GL Compatibility")
+config/features=PackedStringArray("4.6", "GL Compatibility")
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/stretch_mode=0
+boot_splash/image="res://asset/Backgrounds/AstralBurstCoverPage.png"
+
+[autoload]
+
+GraphicsSettings="*res://script/graphics_settings.gd"
 
 [display]
 
 window/size/viewport_width=402
 window/size/viewport_height=874
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
 window/handheld/orientation=1
 window/layer_4="borderTop"
 window/layer_3="laser"

@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://g1rtqeds1k0c"]
+[gd_scene format=3 uid="uid://k3ee1bixvlic"]
 
 [ext_resource type="Script" uid="uid://2de8xdkb6mil" path="res://script/moon_guardian.gd" id="1_moon"]
 [ext_resource type="Texture2D" uid="uid://cwnw51kj4gr27" path="res://asset/PNG/Guardian/Guardian1.png" id="2_wvbkm"]

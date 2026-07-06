@@ -1,6 +1,6 @@
-[gd_scene load_steps=5 format=3 uid="uid://dtger3aed2i5e"]
+[gd_scene format=3 uid="uid://cacojy8sooiod"]
 
-[ext_resource type="Texture2D" uid="uid://cyc1qg6c41ta" path="res://asset/PNG/Effects/Explode.png" id="1_dq7p6"]
+[ext_resource type="Texture2D" uid="uid://cnag5cv07ekk1" path="res://asset/PNG/Effects/Explode.png" id="1_dq7p6"]
 [ext_resource type="Script" uid="uid://dspuulsb638y4" path="res://script/explosion.gd" id="2_cyk8v"]
 
 [sub_resource type="Animation" id="Animation_r4t3s"]
@@ -36,15 +36,13 @@ _data = {
 &"explode": SubResource("Animation_r4t3s")
 }
 
-[node name="Explosion" type="Node2D"]
+[node name="Explosion" type="Node2D" unique_id=828635789]
 script = ExtResource("2_cyk8v")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1606672826]
 scale = Vector2(0.1, 0.1)
 texture = ExtResource("1_dq7p6")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_q5r4t")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=787461112]
+libraries/ = SubResource("AnimationLibrary_q5r4t")
 speed_scale = 0.75

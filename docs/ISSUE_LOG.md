@@ -4,6 +4,14 @@
 
 _No new issues._
 
+## Resolve (Latest)
+
+- **#048** — Broken preload: `meteor_boss_2.tscn` deleted but `game.gd` still preloaded it (parse-time crash). Removed dead-code preload
+- **#049** — God mode regression: `player.gd` had `god_mode = true` default, making player invincible. Set to `false`
+- **#050** — Node not found: `EngineExhaust` removed from `player.tscn` but `@onready` reference remained. Changed to `get_node_or_null()`
+- **#051** — [FEATURE] EnemyShip_4: new enemy ship for Saturn stage. Custom cinematic with bonus round + dramatic entrance (hp=400, dual-laser shooting boss). Formations use Ship_4 at Saturn+
+- **#052** — EnemyShip_3 formations: changed from DIVER (all dive at player simultaneously, hp=6) to STATIONARY (stay in pattern, face player, hp=3)
+
 ## Retest (1945-Inspired Enhancements)
 
 - **#038** — Adaptive wave gaps: 5s→2s floor, shrinking per stage via `_get_wave_gap()`

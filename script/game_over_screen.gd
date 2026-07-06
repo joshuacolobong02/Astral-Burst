@@ -24,9 +24,9 @@ func _ready():
 		var m = UIConstants.get_safe_margin()
 		panel.offset_top += m
 		panel.offset_bottom += m
-	panel.pivot_offset = panel.size / 2
-	play_again_button.pivot_offset = play_again_button.size / 2
-	quit_button.pivot_offset = quit_button.size / 2
+	panel.pivot_offset = panel.size / 2.0
+	play_again_button.pivot_offset = play_again_button.size / 2.0
+	quit_button.pivot_offset = quit_button.size / 2.0
 	
 	# Add mobile touch feedback
 	play_again_button.button_down.connect(_on_button_down.bind(play_again_button))

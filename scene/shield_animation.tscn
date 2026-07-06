@@ -1,0 +1,119 @@
+[gd_scene format=3 uid="uid://b2rbuxbt4f3oq"]
+
+[ext_resource type="Texture2D" uid="uid://c55lfv3se1mtj" path="res://asset/PNG/Boost/Shield.png" id="1_772ax"]
+[ext_resource type="Texture2D" uid="uid://bhrylroh3dnp8" path="res://asset/PNG/Boost/ShieldIdle.png" id="2_b8sd8"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mbyp3"]
+atlas = ExtResource("1_772ax")
+region = Rect2(0, 0, 559, 328)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jhlq4"]
+atlas = ExtResource("1_772ax")
+region = Rect2(559, 0, 559, 328)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mvbmt"]
+atlas = ExtResource("1_772ax")
+region = Rect2(1118, 0, 559, 328)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4upo6"]
+atlas = ExtResource("1_772ax")
+region = Rect2(1677, 0, 559, 328)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ssujo"]
+atlas = ExtResource("1_772ax")
+region = Rect2(2236, 0, 559, 328)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kc3t2"]
+atlas = ExtResource("1_772ax")
+region = Rect2(2795, 0, 559, 328)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gk1qn"]
+atlas = ExtResource("1_772ax")
+region = Rect2(3354, 0, 559, 328)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qk7ta"]
+atlas = ExtResource("1_772ax")
+region = Rect2(3913, 0, 559, 328)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rtecy"]
+atlas = ExtResource("1_772ax")
+region = Rect2(4472, 0, 559, 328)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ud7ow"]
+atlas = ExtResource("1_772ax")
+region = Rect2(5031, 0, 559, 328)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_els8j"]
+atlas = ExtResource("1_772ax")
+region = Rect2(5590, 0, 559, 328)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_14q7e"]
+atlas = ExtResource("1_772ax")
+region = Rect2(6149, 0, 559, 328)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x0nlx"]
+atlas = ExtResource("1_772ax")
+region = Rect2(6708, 0, 559, 328)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_u2hmi"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mbyp3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jhlq4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mvbmt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4upo6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ssujo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kc3t2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gk1qn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qk7ta")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rtecy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ud7ow")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_els8j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_14q7e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x0nlx")
+}],
+"loop": true,
+"name": &"AnimatedPlayerShield",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_b8sd8")
+}],
+"loop": true,
+"name": &"ShieldIdle",
+"speed": 1.0
+}]
+
+[node name="ShieldAnimation" type="Node2D" unique_id=468245671]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=87906517]
+position = Vector2(0, 0)
+scale = Vector2(0.85, 0.85)
+sprite_frames = SubResource("SpriteFrames_u2hmi")
+animation = &"AnimatedPlayerShield"

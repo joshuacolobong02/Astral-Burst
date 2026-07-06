@@ -8,7 +8,7 @@ extends Area2D
 var target: Node2D = null
 var _pre_assigned_target: Node2D = null  # Set before reset to survive pool reset
 var velocity := Vector2.ZERO
-var explosion_scene = preload("res://scene/explosion.tscn")
+var explosion_scene = preload("res://scene/explode_animate.tscn")
 var _is_exploding := false
 var _lifetime_timer: SceneTreeTimer
 

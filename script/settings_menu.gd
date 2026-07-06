@@ -1,13 +1,15 @@
 extends Control
 
+const QUALITY_LABELS := ["Low", "Medium", "High"]
+
 @onready var sound_slider = %SoundSlider
 @onready var music_slider = %MusicSlider
-@onready var graphics_option = %GraphicsOption
+@onready var graphics_button = %GraphicsButton
+@onready var quality_label = %QualityLabel
 @onready var save_button = %SaveButton
 @onready var exit_button = %ExitButton
 
 func _ready():
-	# Initial setup
 	_load_settings()
 	
 	# Connect signals
@@ -16,6 +18,7 @@ func _ready():
 	
 	sound_slider.value_changed.connect(_on_sound_volume_changed)
 	music_slider.value_changed.connect(_on_music_volume_changed)
+	graphics_button.pressed.connect(_on_graphics_tapped)
 	
 	# Entrance animation
 	modulate.a = 0
@@ -32,7 +35,6 @@ func _load_settings():
 		
 	var music_index = AudioServer.get_bus_index("Music")
 	if music_index == -1:
-		# Fallback to Master if Music bus doesn't exist
 		music_index = AudioServer.get_bus_index("Master")
 		
 	if music_index != -1:
@@ -40,14 +42,23 @@ func _load_settings():
 	else:
 		music_slider.value = 70
 		
-	# Graphics placeholder
-	graphics_option.selected = 1
+	# Show the current quality on the label
+	_update_quality_label()
+
+func _on_graphics_tapped():
+	# Cycle: Low → Medium → High → Low …
+	var next_level = (GraphicsSettings.quality + 1) % 3
+	GraphicsSettings.set_quality(next_level)
+	_update_quality_label()
+	_play_click_anim(graphics_button)
+
+func _update_quality_label():
+	quality_label.text = QUALITY_LABELS[GraphicsSettings.quality]
 
 func _on_sound_volume_changed(value: float):
 	_set_bus_volume("SFX", value)
 
 func _on_music_volume_changed(value: float):
-	# Try Music bus first, then Master
 	if AudioServer.get_bus_index("Music") != -1:
 		_set_bus_volume("Music", value)
 	else:
@@ -58,11 +69,9 @@ func _set_bus_volume(bus_name: String, value: float):
 	if bus_index != -1:
 		var db_value = linear_to_db(value / 100.0)
 		AudioServer.set_bus_volume_db(bus_index, db_value)
-		# Mute if value is 0
 		AudioServer.set_bus_mute(bus_index, value <= 0)
 
 func _on_save_pressed():
-	# Save logic here (could persist to a file)
 	_play_click_anim(save_button)
 	await get_tree().create_timer(0.2).timeout
 	_close()

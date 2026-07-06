@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://cmabsbhpkcrfe"]
+[gd_scene format=3 uid="uid://gtseau41uywb"]
 
 [ext_resource type="Script" uid="uid://bk1dmdj16xfm2" path="res://script/red_guardian.gd" id="1_red"]
 [ext_resource type="Texture2D" uid="uid://cyfp5eng6x0ji" path="res://asset/PNG/Guardian/Guardian2.png" id="2_red"]

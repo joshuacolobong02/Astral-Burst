@@ -1,7 +1,7 @@
 extends BaseEnemy
 
 var direction = Vector2.DOWN
-var explosion_scene = preload("res://scene/explosion.tscn")
+var explosion_scene = preload("res://scene/explode_animate.tscn")
 var projectile_scene = preload("res://scene/meteor_projectile.tscn")
 
 var time_passed = 0.0
@@ -49,7 +49,7 @@ func _physics_process(delta):
 		return
 
 	# Difficulty Check
-	if !is_desperate and hp <= (max_hp / 2):
+	if !is_desperate and hp <= (max_hp / 2.0):
 		_enter_desperation_phase()
 	
 	time_passed += delta
@@ -73,11 +73,11 @@ func _physics_process(delta):
 	if is_desperate:
 		modulate = Color(1.5, 0.6, 0.6, 1.0).lerp(Color.WHITE, (sin(time_passed * 8.0) + 1.0) * 0.5)
 	
-	# Shooting logic
-	ai_shoot_timer -= delta
-	if ai_shoot_timer <= 0:
-		perform_shoot_sequence()
-		reset_shoot_timer()
+	# Shooting disabled — meteors only fall, no attacking
+	#ai_shoot_timer -= delta
+	#if ai_shoot_timer <= 0:
+	#	perform_shoot_sequence()
+	#	reset_shoot_timer()
 
 func _enter_desperation_phase():
 	is_desperate = true

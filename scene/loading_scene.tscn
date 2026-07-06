@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://cexiqag8deexa"]
+
+[ext_resource type="Script" uid="uid://c8bhu40nv058x" path="res://script/loading_scene.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bjg6oqaba1ltv" path="res://asset/Backgrounds/AstralBurstCoverPage.png" id="2_ywgsa"]
+
+[node name="LoadingScene" type="Control" unique_id=1865697649]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Cover" type="TextureRect" parent="." unique_id=2053402147]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_ywgsa")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="SpinnerNode" type="Node2D" parent="." unique_id=1170456790]

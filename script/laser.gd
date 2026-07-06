@@ -1,6 +1,7 @@
 extends Area2D
 
-signal destroyed(instance)
+
+
 
 @export var speed = 1100
 @export var damage = 1
@@ -16,8 +17,8 @@ func _ready():
 
 func _stretch_anim():
 	var tween = create_tween().set_parallel(true)
-	tween.tween_property($Sprite2D, "scale:y", 0.08, 0.1).set_trans(Tween.TRANS_CUBIC)
-	tween.tween_property($Sprite2D, "scale:x", 0.02, 0.1).set_trans(Tween.TRANS_CUBIC)
+	tween.tween_property($Sprite2D, "scale:y", 0.7, 0.1).set_trans(Tween.TRANS_CUBIC)
+	tween.tween_property($Sprite2D, "scale:x", 0.45, 0.1).set_trans(Tween.TRANS_CUBIC)
 
 func reset(pos: Vector2, speed_mult: float = 1.0, dir: Vector2 = Vector2.UP):
 	_is_being_destroyed = false
@@ -31,7 +32,7 @@ func reset(pos: Vector2, speed_mult: float = 1.0, dir: Vector2 = Vector2.UP):
 	global_position = pos
 	
 	# Visual Reset
-	$Sprite2D.scale = Vector2(0.01, 0.01)
+	$Sprite2D.scale = Vector2(0.15, 0.15)
 	_stretch_anim()
 	show()
 	
@@ -51,9 +52,13 @@ func _on_area_entered(area):
 		return
 	if area.is_in_group("powerup"):
 		return 
+	if area is EnemyLaser and area.indestructible:
+		return  # Pass through indestructible lasers
 	if area is BaseEnemy:
 		area.take_damage(damage)
 	elif area is MeteorProjectile:
+		area.take_damage(damage)
+	elif area is EnemyLaser:
 		area.take_damage(damage)
 	call_deferred("_destroy")
 

@@ -1,4 +1,5 @@
 extends Node2D
+class_name FleetController
 
 @export var rows := 4
 @export var cols := 6

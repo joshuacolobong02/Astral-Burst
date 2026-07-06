@@ -8,8 +8,10 @@ signal boost_expired(boost_type: BoostManager.BoostType)
 
 @onready var player_spawn_pos = $"../PlayerSpawnPos"
 @onready var muzzle = $Muzzle
+@onready var muzzle_flash = $MuzzleFlash
 @onready var laser_sound = $"../SFX/LaserSound"
 @onready var sprite = $Sprite2D
+@onready var engine_exhaust = get_node_or_null("EngineExhaust")
 
 @export var SPEED = 400.0
 @export var ACCELERATION = 2500.0
@@ -272,6 +274,14 @@ func shoot():
 			game.sfx_manager.play_sfx(laser_sound.stream, -32.0)
 		elif !laser_sound.playing:
 			laser_sound.play()
+	
+	# 1945-style muzzle flash
+	if muzzle_flash:
+		muzzle_flash.visible = true
+		muzzle_flash.energy = 3.0
+		var ft = create_tween()
+		ft.tween_property(muzzle_flash, "energy", 0.0, 0.08).set_trans(Tween.TRANS_QUAD)
+		ft.tween_callback(func(): muzzle_flash.visible = false)
 
 func shoot_missiles():
 	if missile_charges <= 0: return
@@ -406,6 +416,7 @@ func die():
 	is_dying = true
 	if _thruster_left: _thruster_left.emitting = false
 	if _thruster_right: _thruster_right.emitting = false
+	if engine_exhaust: engine_exhaust.emitting = false
 	set_process(false)
 	set_physics_process(false)
 	killed.emit()
@@ -430,6 +441,7 @@ func respawn(at_position: Vector2 = Vector2.ZERO) -> void:
 	set_physics_process(true)
 	if _thruster_left: _thruster_left.emitting = true
 	if _thruster_right: _thruster_right.emitting = true
+	if engine_exhaust: engine_exhaust.emitting = true
 	make_invincible(2.0)
 	hit.emit(hp)
 

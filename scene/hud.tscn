@@ -1,26 +1,60 @@
-[gd_scene load_steps=11 format=3 uid="uid://ob0xog4a5nou"]
+[gd_scene format=3 uid="uid://ob0xog4a5nou"]
 
 [ext_resource type="Script" uid="uid://c0wn5djm6miqj" path="res://script/hud.gd" id="1_o8u2p"]
 [ext_resource type="FontFile" uid="uid://dhhp5qhhxgab" path="res://asset/Bonus/Font/Orbitron-ExtraBold-BF66babf320fac7.ttf" id="2_o8u2p"]
 [ext_resource type="Texture2D" uid="uid://dbbnwot7in6jl" path="res://asset/PNG/Lives/Life.png" id="3_heart"]
 [ext_resource type="Texture2D" uid="uid://08x0itqaowhc" path="res://asset/PNG/SettingsIcon.png" id="4_settings"]
 [ext_resource type="Texture2D" uid="uid://bph6a7x0m10sj" path="res://asset/PNG/Face/Shock.png" id="5_shock"]
+
 [sub_resource type="LabelSettings" id="LabelSettings_nhyt6"]
 font = ExtResource("2_o8u2p")
 font_size = 18
 shadow_size = 0
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_enemy_bg"]
+bg_color = Color(0.08, 0.08, 0.12, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7, 0.2, 0.2, 0.4)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_enemy_track"]
+bg_color = Color(0.15, 0.15, 0.2, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_enemy_fill"]
+bg_color = Color(0.85, 0.15, 0.1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.95, 0.3, 0.2, 0.7)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0.8, 0.1, 0.1, 0.35)
+shadow_size = 4
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_face"]
 bg_color = Color(0.15, 0.2, 0.28, 0.85)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.4, 0.5, 0.7, 0.6)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
 bg_color = Color(0.06, 0.06, 0.1, 0.9)
@@ -30,25 +64,58 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
-bg_color = Color(0.2, 0.6, 1.0, 1.0)
+bg_color = Color(0.2, 0.6, 1, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.5, 0.8, 1.0, 0.8)
+border_color = Color(0.5, 0.8, 1, 0.8)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
-shadow_color = Color(0.2, 0.6, 1.0, 0.4)
+shadow_color = Color(0.2, 0.6, 1, 0.4)
 shadow_size = 3
 
 [sub_resource type="LabelSettings" id="LabelSettings_boost"]
 font = ExtResource("2_o8u2p")
 font_size = 12
-font_color = Color(0.5, 0.85, 1.0, 1.0)
+font_color = Color(0.5, 0.85, 1, 1)
 
-[node name="HUD" type="Control"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
+bg_color = Color(0.08, 0.08, 0.12, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.7, 0.3, 0.4)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_track"]
+bg_color = Color(0.15, 0.15, 0.2, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
+bg_color = Color(0.15, 0.75, 0.3, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.9, 0.4, 0.7)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0.1, 0.8, 0.3, 0.35)
+shadow_size = 4
+
+[node name="HUD" type="Control" unique_id=1419179811]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -57,7 +124,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_o8u2p")
 
-[node name="ScoreBG" type="ColorRect" parent="."]
+[node name="ScoreBG" type="ColorRect" parent="." unique_id=139184872]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -69,7 +136,7 @@ offset_bottom = 52.0
 grow_horizontal = 2
 color = Color(0.06, 0.06, 0.1, 0.9)
 
-[node name="Score" type="Label" parent="."]
+[node name="Score" type="Label" parent="." unique_id=600215723]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -84,11 +151,32 @@ label_settings = SubResource("LabelSettings_nhyt6")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="LivesBG" type="ColorRect" parent="."]
+[node name="EnemyHPBar" type="PanelContainer" parent="." unique_id=1621062729]
+visible = false
 layout_mode = 1
-anchors_preset = 0
-anchor_top = 0.0
-anchor_bottom = 0.0
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -90.0
+offset_top = 56.0
+offset_right = 90.0
+offset_bottom = 80.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_enemy_bg")
+
+[node name="EnemyHPProgress" type="ProgressBar" parent="EnemyHPBar" unique_id=1896978986]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("StyleBoxFlat_enemy_track")
+theme_override_styles/fill = SubResource("StyleBoxFlat_enemy_fill")
+value = 100.0
+show_percentage = false
+
+[node name="LivesBG" type="ColorRect" parent="." unique_id=1025197370]
+visible = false
+layout_mode = 1
 offset_left = 12.0
 offset_top = 12.0
 offset_right = 128.0
@@ -96,11 +184,9 @@ offset_bottom = 52.0
 grow_vertical = 0
 color = Color(0.06, 0.06, 0.1, 0.9)
 
-[node name="LivesContainer" type="HBoxContainer" parent="."]
+[node name="LivesContainer" type="HBoxContainer" parent="." unique_id=1540036220]
+visible = false
 layout_mode = 1
-anchors_preset = 0
-anchor_top = 0.0
-anchor_bottom = 0.0
 offset_left = 16.0
 offset_top = 16.0
 offset_right = 124.0
@@ -109,22 +195,23 @@ grow_vertical = 0
 theme_override_constants/separation = 6
 alignment = 1
 
-[node name="Heart1" type="TextureRect" parent="LivesContainer"]
+[node name="Heart1" type="TextureRect" parent="LivesContainer" unique_id=1398182009]
 layout_mode = 2
 texture = ExtResource("3_heart")
 stretch_mode = 3
 
-[node name="Heart2" type="TextureRect" parent="LivesContainer"]
+[node name="Heart2" type="TextureRect" parent="LivesContainer" unique_id=346977382]
 layout_mode = 2
 texture = ExtResource("3_heart")
 stretch_mode = 3
 
-[node name="Heart3" type="TextureRect" parent="LivesContainer"]
+[node name="Heart3" type="TextureRect" parent="LivesContainer" unique_id=1940182846]
 layout_mode = 2
 texture = ExtResource("3_heart")
 stretch_mode = 3
 
-[node name="SettingsButton" type="TextureButton" parent="."]
+[node name="SettingsButton" type="TextureButton" parent="." unique_id=767225333]
+custom_minimum_size = Vector2(44, 40)
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -135,23 +222,18 @@ offset_right = -12.0
 offset_bottom = 52.0
 grow_horizontal = 0
 grow_vertical = 0
-custom_minimum_size = Vector2(44, 40)
 texture_normal = ExtResource("4_settings")
 stretch_mode = 5
 
-[node name="ShockFace" type="Panel" parent="."]
+[node name="ShockFace" type="Panel" parent="." unique_id=1729476706]
 layout_mode = 1
-anchors_preset = 0
-anchor_top = 0.0
-anchor_bottom = 0.0
-offset_left = 12.0
-offset_top = 58.0
-offset_right = 72.0
-offset_bottom = 118.0
-grow_vertical = 0
+offset_left = 10.0
+offset_top = 4.0
+offset_right = 70.0
+offset_bottom = 64.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_face")
 
-[node name="FaceTexture" type="TextureRect" parent="ShockFace"]
+[node name="FaceTexture" type="TextureRect" parent="ShockFace" unique_id=1180313035]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -166,7 +248,7 @@ texture = ExtResource("5_shock")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="LaserIndicator" type="Control" parent="."]
+[node name="LaserIndicator" type="Control" parent="." unique_id=517624966]
 visible = false
 layout_mode = 1
 anchors_preset = 5
@@ -178,7 +260,7 @@ offset_right = 70.0
 offset_bottom = 75.0
 grow_horizontal = 2
 
-[node name="ProgressBar" type="ProgressBar" parent="LaserIndicator"]
+[node name="ProgressBar" type="ProgressBar" parent="LaserIndicator" unique_id=1931366531]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -192,7 +274,7 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_fill")
 value = 100.0
 show_percentage = false
 
-[node name="Label" type="Label" parent="LaserIndicator"]
+[node name="Label" type="Label" parent="LaserIndicator" unique_id=208980366]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -203,8 +285,9 @@ label_settings = SubResource("LabelSettings_boost")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="MissileButton" type="Button" parent="."]
+[node name="MissileButton" type="Button" parent="." unique_id=2045526106]
 visible = false
+custom_minimum_size = Vector2(88, 64)
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -217,19 +300,17 @@ offset_right = -12.0
 offset_bottom = -12.0
 grow_horizontal = 0
 grow_vertical = 0
-custom_minimum_size = Vector2(88, 64)
 mouse_default_cursor_shape = 2
-action_mode = 1
-flat = true
-theme_override_colors/font_color = Color(0.5, 0.85, 1.0, 1)
-theme_override_colors/font_hover_color = Color(0.7, 0.95, 1.0, 1)
+theme_override_colors/font_color = Color(0.5, 0.85, 1, 1)
+theme_override_colors/font_hover_color = Color(0.7, 0.95, 1, 1)
 theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("StyleBoxFlat_bg")
 text = "FIRE"
+flat = true
 
-[node name="ChargesLabel" type="Label" parent="MissileButton"]
+[node name="ChargesLabel" type="Label" parent="MissileButton" unique_id=2127902705]
 layout_mode = 1
-anchors_preset = 4
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -244,3 +325,29 @@ text = "2"
 label_settings = SubResource("LabelSettings_boost")
 horizontal_alignment = 1
 vertical_alignment = 2
+
+[node name="PlayerHPBar" type="PanelContainer" parent="." unique_id=1643072416]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -80.0
+offset_top = -36.0
+offset_right = 80.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hp_bg")
+
+[node name="HPProgress" type="ProgressBar" parent="PlayerHPBar" unique_id=206403742]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_track")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
+max_value = 3.0
+value = 3.0
+show_percentage = false

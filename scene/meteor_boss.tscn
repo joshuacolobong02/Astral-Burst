@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://cdmlr4i6ymcu"]
+[gd_scene format=3 uid="uid://lquvn6xt4yj5"]
 
 [ext_resource type="Script" uid="uid://b3eof3dpd6emp" path="res://script/boss_behavior.gd" id="1_boss"]
 [ext_resource type="Texture2D" uid="uid://bg4x43yfsybfv" path="res://asset/PNG/Enemies/BigBoss.png" id="2_jkukl"]

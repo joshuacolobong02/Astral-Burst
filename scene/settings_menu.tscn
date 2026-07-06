@@ -120,25 +120,19 @@ size_flags_vertical = 4
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="Header" type="TextureRect" parent="Panel/MainContainer/GraphicsSection" unique_id=2094105364]
+[node name="GraphicsButton" type="TextureButton" parent="Panel/MainContainer/GraphicsSection" unique_id=2094105364]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-texture = ExtResource("5_graphics")
-expand_mode = 1
+texture_normal = ExtResource("5_graphics")
+ignore_texture_size = true
 stretch_mode = 5
 
-[node name="GraphicsOption" type="OptionButton" parent="Panel/MainContainer/GraphicsSection" unique_id=1162092509]
+[node name="QualityLabel" type="Label" parent="Panel/MainContainer/GraphicsSection" unique_id=1162092509]
 unique_name_in_owner = true
 layout_mode = 2
-alignment = 1
-selected = 1
-item_count = 3
-popup/item_0/text = "Low"
-popup/item_0/id = 0
-popup/item_1/text = "Medium"
-popup/item_1/id = 1
-popup/item_2/text = "High"
-popup/item_2/id = 2
+text = "High"
+horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="Panel/MainContainer" unique_id=1850558061]
 custom_minimum_size = Vector2(0, 15)

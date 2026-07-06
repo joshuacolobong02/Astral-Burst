@@ -50,7 +50,7 @@ var pm: ParallaxManager
 @onready var ice_planet_layer = $ParallaxBackground/IcePlanetLayer
 @onready var ice_planet_sprite = $ParallaxBackground/IcePlanetLayer/IcePlanet
 
-var explosion_scene = preload("res://scene/explosion.tscn")
+var explosion_scene = preload("res://scene/explode_animate.tscn")
 var laser_scene = preload("res://scene/laser.tscn")
 var player_scene = preload("res://scene/player.tscn")
 
@@ -59,7 +59,6 @@ var moon_boss_scene = preload("res://scene/moon_boss.tscn")
 var moon_guardian_scene = preload("res://scene/moon_guardian.tscn")
 var mars_guardian_scene = preload("res://scene/earth_guardian.tscn")
 var meteor_boss_scene = preload("res://scene/meteor_boss.tscn")
-var meteor_boss_2_scene = preload("res://scene/meteor_boss_2.tscn")
 var guardian_red_scene = preload("res://scene/guardian_red.tscn")
 
 var saturn_boss_scene = preload("res://scene/saturn_boss.tscn")
@@ -78,10 +77,12 @@ var moon_enemy_2 = preload("res://scene/enemy_2.tscn")
 var enemy_ship_scene = preload("res://scene/enemy_ship_1.tscn")
 var enemy_ship_2_scene = preload("res://scene/enemy_ship_2.tscn")
 var enemy_ship_3_scene = preload("res://scene/enemy_ship_3.tscn")
+var enemy_ship_4_scene = preload("res://scene/enemy_ship_4.tscn")
 var kamikaze_child_scene = preload("res://scene/kamikaze_child.tscn")
 var enemy_laser_scene = preload("res://scene/enemy_laser.tscn")
 var enemy_ship_1_laser_scene = preload("res://scene/enemy_ship_1_laser.tscn")
 var enemy_ship_2_laser_scene = preload("res://scene/enemy_ship_2_laser.tscn")
+var enemy_ship_4_laser_scene = preload("res://scene/enemy_ship_4_laser.tscn")
 var meteor_projectile_scene = preload("res://scene/meteor_projectile.tscn")
 
 # Stage-specific meteor textures
@@ -149,9 +150,8 @@ var game_started = false
 var _wave_active = false
 var _is_waiting_for_next_wave = false
 var _is_transitioning = false
-var _ambient_meteor_timer = 0.0  # Legacy — kept for intro sequence compatibility
 var _jupiter_boss_defeated := false
-var _pattern_meteor_timer := 15.0  # First pattern after 15s
+var _saturn_ship4: BaseEnemy = null
 var _boost_drop_timer := 0.0
 var _meteor_wave_active := false    # True while a meteor wave burst is in progress
 var _meteor_wave_timer := 8.0      # Countdown to next meteor wave (first after 8s)
@@ -225,23 +225,32 @@ func _ready():
 	process_mode = PROCESS_MODE_ALWAYS 
 	
 	_planet_layers_config = [
-		{"layer": moon_layer, "sprite": moon_sprite, "rot": 0.04, "depth": 0.1},
 		{"layer": earth_layer, "sprite": earth_sprite, "rot": 0.02, "depth": 0.12},
+		{"layer": moon_layer, "sprite": moon_sprite, "rot": 0.04, "depth": 0.1},
 		{"layer": mars_layer, "sprite": mars_sprite, "rot": 0.03, "depth": 0.06},
 		{"layer": jupiter_layer, "sprite": jupiter_sprite, "rot": 0.02, "depth": 0.08},
 		{"layer": saturn_layer, "sprite": saturn_sprite, "rot": 0.03, "depth": 0.09},
 		{"layer": uranus_layer, "sprite": uranus_sprite, "rot": 0.07, "depth": 0.08},
 		{"layer": neptune_layer, "sprite": neptune_sprite, "rot": 0.04, "depth": 0.07},
 		{"layer": scattered_layer, "sprite": scattered_sprite, "rot": 0.02, "depth": 0.06},
-		{"layer": ice_planet_layer, "sprite": ice_planet_sprite, "rot": 0.03, "depth": 0.07},
+		{"layer": ice_planet_layer, "sprite": ice_planet_sprite, "rot": 0.03, "depth": 0.05},
 	]
+	if ice_planet_layer == null:
+		push_warning("IcePlanetLayer not found in scene – ice planet stage will be skipped")
+		_planet_layers_config = _planet_layers_config.filter(func(p): return p.layer != null)
 	
 	pm.setup(_planet_layers_config)
 	
-	# Register BG layers for direct scrolling (flip-stacked for seamless tiling)
+	# ── Apply graphics quality settings (particles, shaders) ──
+	GraphicsSettings.apply()
+	GraphicsSettings.quality_changed.connect(_on_graphics_quality_changed)
+	
+	# Register all star/background layers for direct motion_offset scrolling
 	pm.setup_star_layers([
-		{"layer": nebula_layer, "speed_mult": 0.15},
-		{"layer": star_layer, "speed_mult": 0.3},
+		{"layer": nebula_layer, "speed_mult": 0.05},       # slowest — deep nebula
+		{"layer": deep_star_layer, "speed_mult": 0.12},     # distant stars
+		{"layer": mid_star_layer, "speed_mult": 0.25},      # mid-depth stars
+		{"layer": star_layer, "speed_mult": 0.45},          # foreground stars — fastest
 	])
 	
 	# Preload BoostManager so power_up.gd can resolve BoostManager.BoostType
@@ -293,7 +302,8 @@ func _ready():
 	
 	moon_layer.visible = false; earth_layer.visible = false; mars_layer.visible = false
 	jupiter_layer.visible = false; saturn_layer.visible = false
-	uranus_layer.visible = false; neptune_layer.visible = false; scattered_layer.visible = false; ice_planet_layer.visible = false
+	uranus_layer.visible = false; neptune_layer.visible = false; scattered_layer.visible = false
+	ice_planet_layer.visible = false
 	
 	if player:
 		player.killed.connect(_on_player_killed)
@@ -302,13 +312,21 @@ func _ready():
 	if hud:
 
 		hud.missile_fire_pressed.connect(_on_missile_fire_pressed)
-	if start_menu: start_menu.start_game.connect(_on_start_game); start_menu.countdown_started.connect(_on_countdown_started)
+	if start_menu:
+		start_menu.start_game.connect(_on_start_game)
+		start_menu.countdown_started.connect(_on_countdown_started)
+		if start_menu.has_signal("start_tutorial"):
+			start_menu.start_tutorial.connect(_on_start_tutorial)
 	if gos:
 		gos.restart.connect(_on_restart_requested)
 		gos.quit_pressed.connect(func(): get_tree().quit())
 	
 	if intro_earth: intro_earth.position = Vector2(201, 874); intro_earth.visible = true; intro_earth.modulate.a = 1.0
-	player.global_position = Vector2(201, 700); camera.zoom = Vector2(1.2, 1.2)
+	# Ship fly-in: start below screen and fly up to start position
+	player.global_position = Vector2(201, 950); camera.zoom = Vector2(1.2, 1.2)
+	player.visible = true
+	var fly_in = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	fly_in.tween_property(player, "global_position:y", 700.0, 1.2)
 	
 	fleet_controller = Node2D.new(); fleet_controller.set_script(load("res://script/fleet_controller.gd"))
 	fleet_controller.name = "FleetController"; add_child(fleet_controller)
@@ -477,7 +495,15 @@ func _process(delta):
 	
 	if intro_earth and intro_earth.visible: intro_earth.rotation += delta * 0.1
 	
-	if not game_started: return
+	if not game_started:
+		# Process tutorial even before game_started flag
+		if _tutorial_manager and _tutorial_manager.is_active():
+			_tutorial_manager.process(delta)
+		return
+	
+	# Process tutorial overlay during active gameplay
+	if _tutorial_manager and _tutorial_manager.is_active():
+		_tutorial_manager.process(delta)
 
 	# ── Intro: score-driven meteor phase, suppress waves ──
 	if intro_active:
@@ -576,7 +602,7 @@ func _spawn_ambient_meteor():
 		# ── 3: Horizontal spread – 4 rocks in a wide line
 		3:
 			var start_x = randf_range(20, 80)
-			var spacing = (view_size.x - 100) / 3
+			var spacing = (view_size.x - 100) / 3.0
 			for i in range(4):
 				_create_ambient_meteor(Vector2(start_x + i * spacing, -50 - randf_range(0, 25)))
 
@@ -712,12 +738,19 @@ func _spawn_ambient_enemy_lasers() -> void:
 		laser.scale = Vector2(1.8, 1.8)
 		laser.z_index = 150
 		enemy_container.add_child(laser)
+## Returns size-based points for a meteor given its visual scale.
+func _get_meteor_points_for_scale(s: float) -> int:
+	if s >= 1.2: return 100   # Large meteor
+	elif s < 0.8: return 25   # Small meteor
+	return 50                  # Medium meteor
+
 func _create_ambient_meteor(pos: Vector2, scale_mult: float = 1.0, speed_override: float = 0.0) -> MeteorProjectile:
 	if _jupiter_boss_defeated: return null
 	var base_scale = randf_range(0.9, 1.15) * scale_mult
 	var target_scale = Vector2(base_scale, base_scale)
 	var m = _spawn_single_meteor(pos, 0.0, target_scale)
 	if m:
+		m.points = _get_meteor_points_for_scale(base_scale)
 		m.set_meta("is_ambient", true)
 		m.speed = speed_override if speed_override > 0 else randf_range(180.0, 380.0)
 		m.rotation_speed = randf_range(-4.0, 4.0)
@@ -995,7 +1028,8 @@ func _warm_up_resources():
 func _on_countdown_started():
 	if _launch_tween: _launch_tween.kill()
 	_launch_tween = create_tween().set_parallel(true)
-	if intro_earth: _launch_tween.tween_property(intro_earth, "position:y", 10000.0, 60.0).set_trans(Tween.TRANS_LINEAR)
+	if intro_earth: _launch_tween.tween_property(intro_earth, "position:y", 1200.0, 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_launch_tween.tween_callback(func(): if intro_earth: intro_earth.visible = false).set_delay(3.0)
 	_launch_tween.tween_property(player, "global_position", $PlayerSpawnPos.global_position, 3.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_launch_tween.tween_property(camera, "zoom", Vector2.ONE, 2.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	shake_camera(2.0, 4.0)
@@ -1022,7 +1056,8 @@ func _on_restart_requested():
 	
 	moon_layer.visible = false; earth_layer.visible = false; mars_layer.visible = false
 	jupiter_layer.visible = false; saturn_layer.visible = false
-	uranus_layer.visible = false; neptune_layer.visible = false; scattered_layer.visible = false; ice_planet_layer.visible = false
+	uranus_layer.visible = false; neptune_layer.visible = false; scattered_layer.visible = false
+	ice_planet_layer.visible = false
 	
 	# Clear all enemies, meteors, projectiles thoroughly
 	for node in get_tree().get_nodes_in_group("enemy"):
@@ -1057,6 +1092,39 @@ func _on_restart_requested():
 	player.global_position = Vector2(201, 780); player.set_process(false); player.set_physics_process(false); player.visible = true
 	timer.wait_time = 2.5; pm.set_target_speed(600); camera.zoom = Vector2(1.2, 1.2); start_menu.start_countdown()
 	
+var _tutorial_manager: TutorialManager
+
+func _on_start_tutorial():
+	# Start the actual game — runs real gameplay
+	game_started = true
+	hud.visible = true
+	hud.show_player_hp_bar(lives)
+	if music_manager: music_manager.play_music(); music_manager.set_intensity(0.0)
+	
+	if is_instance_valid(player):
+		player.set_process(true)
+		player.set_physics_process(true)
+		player.visible = true
+		# Player shoots automatically but is controlled by tutorial AI
+		player.shoot_locked = false
+	
+	# Create the tutorial manager (auto-pilot + overlays)
+	_tutorial_manager = TutorialManager.new()
+	add_child(_tutorial_manager)
+	_tutorial_manager.tutorial_finished.connect(_on_tutorial_finished)
+	_tutorial_manager.start(self, player)
+	
+	# Launch the normal intro sequence — real enemies, real gameplay
+	_hide_intro_earth()
+	_run_intro_sequence()
+
+func _on_tutorial_finished():
+	if _tutorial_manager:
+		_tutorial_manager.queue_free()
+		_tutorial_manager = null
+	reset_game_state()
+	get_tree().reload_current_scene()
+
 func _on_start_game():
 	game_started = true; hud.visible = true
 	hud.show_player_hp_bar(lives)  # Show player HP bar matching lives count
@@ -1067,7 +1135,15 @@ func _on_start_game():
 			boost_manager.setup(player, powerup_container)
 			boost_manager.start_cycle()
 	# Launch intro sequence instead of immediately starting waves
+	_hide_intro_earth()
 	_run_intro_sequence()
+
+## Quickly fades out and hides the IntroEarth sprite.
+func _hide_intro_earth() -> void:
+	if not intro_earth or not intro_earth.visible: return
+	var tw = create_tween()
+	tw.tween_property(intro_earth, "modulate:a", 0.0, 1.5).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(func(): intro_earth.visible = false)
 
 # ═══════════════════════════════════════════════════════════════════════
 # INTRO SEQUENCE
@@ -1196,7 +1272,7 @@ func _start_moon_transition() -> void:
 	ship.global_position = Vector2(201, -100)
 	ship.type = BaseEnemy.Type.STATIONARY
 	ship.hp = 210
-	ship.points = 50
+	ship.points = 500
 	ship.speed = 180
 	_intro_ship = ship
 
@@ -1413,6 +1489,7 @@ func _on_enemy_laser_shot(pos: Vector2, dir: Vector2):
 
 ## EnemyShip_1 specific laser handler — uses EnemyLaser1.png scene
 func _on_enemy_ship_laser_shot(pos: Vector2, dir: Vector2):
+	# Single laser per muzzle — shoot() emits twice (L + R) for 2 total
 	var laser = pool_manager.get_node_from_pool(enemy_ship_1_laser_scene)
 	if laser.get_parent() != laser_container:
 		if laser.get_parent():
@@ -1441,6 +1518,18 @@ func _on_enemy_ship_2_laser_shot(pos: Vector2, dir: Vector2):
 	laser.z_index = 150
 	laser.visible = true
 
+func _on_enemy_ship_4_laser_shot(pos: Vector2, dir: Vector2):
+	var laser = enemy_ship_4_laser_scene.instantiate()
+	laser_container.add_child(laser)
+	laser.global_position = pos
+	laser.direction = dir
+	if laser.has_method("reset_pool_state"):
+		laser.reset_pool_state()
+	else:
+		laser.rotation = dir.angle() + PI/2
+	laser.z_index = 150
+	laser.visible = true
+
 func _on_enemy_meteor_shot(pos: Vector2, dir: Vector2, scale_mult: Vector2 = Vector2.ONE):
 	var m = _spawn_single_meteor(pos, 0.0, scale_mult)
 	if m:
@@ -1455,12 +1544,12 @@ func check_stage_transition():
 	# During intro, Moon transition is handled by _start_moon_transition()
 	if intro_active: return
 	var next_stage = current_stage
-	if score >= 270000: next_stage = Stage.ICE_PLANET
-	elif score >= 227000: next_stage = Stage.SCATTERED
-	elif score >= 184000: next_stage = Stage.NEPTUNE
-	elif score >= 141000: next_stage = Stage.URANUS
-	elif score >= 98000: next_stage = Stage.SATURN
-	elif score >= 55000: next_stage = Stage.JUPITER
+	if score >= 272000: next_stage = Stage.ICE_PLANET      # gap 64k
+	elif score >= 208000: next_stage = Stage.SCATTERED      # gap 56k
+	elif score >= 152000: next_stage = Stage.NEPTUNE        # gap 48k
+	elif score >= 104000: next_stage = Stage.URANUS         # gap 40k
+	elif score >= 64000: next_stage = Stage.SATURN          # gap 32k
+	elif score >= 32000: next_stage = Stage.JUPITER
 	elif score >= 12000: next_stage = Stage.MARS
 	elif score >= 5000: next_stage = Stage.MOON
 	if next_stage > current_stage: transition_to_stage(next_stage)
@@ -1493,6 +1582,7 @@ func _exit_previous_planet(old_stage: Stage, new_stage: Stage) -> void:
 		var exit_pos := Vector2.ZERO
 		
 		match new_stage:
+			Stage.MOON: exit_pos = Vector2(view_size.x + 300, -400)
 			Stage.MARS: exit_pos = Vector2(view_size.x + 300, view_size.y + 400)
 			Stage.JUPITER: exit_pos = Vector2(-300, view_size.y + 400)
 			Stage.SATURN: exit_pos = Vector2(view_size.x + 300, -400)
@@ -1502,9 +1592,14 @@ func _exit_previous_planet(old_stage: Stage, new_stage: Stage) -> void:
 			Stage.ICE_PLANET: exit_pos = Vector2(view_size.x + 300, -400)
 			_: exit_pos = Vector2(0, view_size.y + 400)
 		
-		exit_tween.tween_property(previous_sprite, "modulate:a", 0.0, 2.0)
-		exit_tween.parallel().tween_property(previous_sprite, "position", exit_pos, 3.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-		exit_tween.tween_callback(func(): previous_layer.visible = false)
+		exit_tween.tween_property(previous_sprite, "modulate:a", 0.0, 1.5).set_trans(Tween.TRANS_QUINT)
+		exit_tween.parallel().tween_property(previous_sprite, "position", exit_pos, 2.5).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_IN)
+		exit_tween.parallel().tween_property(previous_sprite, "scale", Vector2(0.3, 0.3), 2.5).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_IN)
+		exit_tween.tween_callback(func():
+			previous_layer.visible = false
+			# Reset scale back to default for re-entry on replay
+			previous_sprite.scale = Vector2(1.2, 1.2)
+		)
 
 ## Store a tween associated with a planet stage so it can be killed on exit.
 func _store_planet_tween(stage: Stage, tw: Tween) -> void:
@@ -1536,6 +1631,9 @@ func transition_to_stage(new_stage):
 		return
 	if current_stage == Stage.JUPITER:
 		_start_jupiter_cinematic(target_layer, target_sprite)
+		return
+	if current_stage == Stage.SATURN:
+		_start_saturn_cinematic(target_layer, target_sprite)
 		return
 	
 	# ── Generic planet transition for all other stages ──
@@ -1576,21 +1674,25 @@ func transition_to_stage(new_stage):
 					start_pos = Vector2(0, -400)
 					end_pos = Vector2(0, center_y)
 			target_sprite.position = start_pos
+			# Start small (60%) and grow to full size for dramatic entrance
+			var target_scale = target_sprite.scale
+			target_sprite.scale = target_scale * 0.6
 			var final_color = Color(0.6, 0.85, 1.0) if current_stage == Stage.ICE_PLANET else Color.WHITE
 			var tween = create_tween()
-			tween.tween_property(target_sprite, "modulate", final_color, 3.0).set_trans(Tween.TRANS_SINE)
-			tween.parallel().tween_property(target_sprite, "position", end_pos, 5.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			tween.tween_property(target_sprite, "modulate", final_color, 2.5).set_trans(Tween.TRANS_SINE)
+			tween.parallel().tween_property(target_sprite, "position", end_pos, 4.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tween.parallel().tween_property(target_sprite, "scale", target_scale, 4.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			# Slow rotation
 			var rot_tween = create_tween().set_loops()
 			rot_tween.tween_property(target_sprite, "rotation", TAU, 90.0)
 			_store_planet_tween(current_stage, rot_tween)
 	await get_tree().create_timer(5.0).timeout
-	# Gentle idle bob
-	if target_sprite:
+	# Gentle idle bob (skipped on LOW graphics)
+	if target_sprite and GraphicsSettings.planet_bob_on:
 		var settle_y = target_sprite.position.y
 		var bob = create_tween().set_loops()
-		bob.tween_property(target_sprite, "position:y", settle_y + 10.0, 3.0).set_trans(Tween.TRANS_SINE)
-		bob.tween_property(target_sprite, "position:y", settle_y - 10.0, 3.0).set_trans(Tween.TRANS_SINE)
+		bob.tween_property(target_sprite, "position:y", settle_y + 15.0, 3.5).set_trans(Tween.TRANS_SINE)
+		bob.tween_property(target_sprite, "position:y", settle_y - 15.0, 3.5).set_trans(Tween.TRANS_SINE)
 		_store_planet_tween(current_stage, bob)
 	_is_transitioning = false
 	# Resume boosts at Saturn
@@ -1613,12 +1715,18 @@ func _start_mars_cinematic(layer, sprite) -> void:
 	const MARS_TRAVEL_DURATION := 7.0
 	if sprite:
 		sprite.modulate.a = 0.0
-		sprite.position = Vector2(-300, -400)  # far off-screen top-left
+		sprite.position = Vector2(-400, -500)  # further off-screen for dramatic entrance
+		# Start small and grow to full size
+		var target_scale = sprite.scale
+		sprite.scale = target_scale * 0.6
 		var arrival_tween = create_tween()
-		arrival_tween.tween_property(sprite, "modulate:a", 1.0, MARS_TRAVEL_DURATION * 0.5)
+		arrival_tween.tween_property(sprite, "modulate:a", 1.0, MARS_TRAVEL_DURATION * 0.4)
 		arrival_tween.parallel().tween_property(
 			sprite, "position", Vector2(120, center_y + 40), MARS_TRAVEL_DURATION
-		).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		arrival_tween.parallel().tween_property(
+			sprite, "scale", target_scale, MARS_TRAVEL_DURATION * 0.8
+		).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		# Slow rotation
 		var rot_tween = create_tween().set_loops()
 		rot_tween.tween_property(sprite, "rotation", TAU, 90.0)
@@ -1740,7 +1848,7 @@ func _start_mars_ship2_entrance() -> void:
 	ship.global_position = Vector2(201, -120)
 	ship.type = BaseEnemy.Type.STATIONARY
 	ship.hp = 250
-	ship.points = 499  # Below 500 to prevent spawn_minions triggering guardians; rewards handled by _on_mars_ship2_destroyed
+	ship.points = 500
 	ship.speed = 180
 	ship.ai_shoot_interval = 2.5
 	_mars_ship2 = ship
@@ -2030,6 +2138,209 @@ func _restart_waves_after_jupiter() -> void:
 		timer.start()
 		_on_enemy_spawn_timer_timeout()
 
+# ═══════════════════════════════════════════════════════════════════════
+# SATURN STAGE — EnemyShip_4 Cinematic + Entrance
+# ═══════════════════════════════════════════════════════════════════════
+
+## Saturn cinematic: planet glide → bonus round → EnemyShip_4 entrance
+func _start_saturn_cinematic(layer, sprite) -> void:
+	# Freeze parallax so only the tween drives Saturn movement
+	if layer:
+		layer.motion_scale = Vector2.ZERO
+		layer.visible = true
+	
+	# Start Saturn off-screen top-left, glide to center
+	var center_y := get_viewport_rect().size.y / 2.0 - 140.0
+	const TRAVEL_DURATION := 7.0
+	if sprite:
+		sprite.modulate.a = 0.0
+		sprite.position = Vector2(-350, -300)  # off-screen top-left
+		var target_scale = sprite.scale
+		sprite.scale = target_scale * 0.6
+		var arrival_tween = create_tween()
+		arrival_tween.tween_property(sprite, "modulate:a", 1.0, TRAVEL_DURATION * 0.4)
+		arrival_tween.parallel().tween_property(
+			sprite, "position", Vector2(-40, center_y + 10), TRAVEL_DURATION
+		).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		arrival_tween.parallel().tween_property(
+			sprite, "scale", target_scale, TRAVEL_DURATION * 0.8
+		).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		var rot_tween = create_tween().set_loops()
+		rot_tween.tween_property(sprite, "rotation", TAU, 90.0)
+		_store_planet_tween(Stage.SATURN, rot_tween)
+	
+	# Exit Jupiter when Saturn enters
+	_exit_previous_planet(Stage.JUPITER, Stage.SATURN)
+	
+	await get_tree().create_timer(TRAVEL_DURATION).timeout
+	
+	# Gentle idle bob
+	if sprite and GraphicsSettings.planet_bob_on:
+		var settle_y = center_y + 10
+		var bob_tween = create_tween().set_loops()
+		bob_tween.tween_property(sprite, "position:y", settle_y + 15.0, 3.5)\
+			.set_trans(Tween.TRANS_SINE)
+		bob_tween.tween_property(sprite, "position:y", settle_y - 15.0, 3.5)\
+			.set_trans(Tween.TRANS_SINE)
+		_store_planet_tween(Stage.SATURN, bob_tween)
+	
+	# Resume boosts at Saturn and clear Jupiter post-boss flags
+	_boosts_paused = false
+	_jupiter_boss_defeated = false
+	
+	# 1-second dramatic beat
+	await get_tree().create_timer(1.0).timeout
+	
+	# ── Bonus Round: Coin Shower + Power-ups ──
+	if is_instance_valid(player): player.shoot_locked = true
+	if hud: hud.show_bonus_round_banner(); hud.show_shooting_locked()
+	_clear_enemies_for_bonus()
+	var wave_interval: float = 0.8
+	var total_waves: int = 7
+	
+	for wave_idx in range(total_waves):
+		_spawn_coin_pattern(wave_idx % 7)
+		await get_tree().create_timer(wave_interval).timeout
+	
+	# Drop 3 random power-ups as bonus
+	var boost_scenes = [laser_boost_scene, missile_boost_scene, shield_boost_scene, speed_boost_scene]
+	for i in range(3):
+		var boost = boost_scenes.pick_random()
+		if boost:
+			var b = boost.instantiate()
+			b.position = Vector2(randf_range(60, 340), -30 - (i * 40))
+			if powerup_container: powerup_container.add_child(b)
+			else: add_child(b)
+	
+	_is_transitioning = false
+	
+	# ── Dramatic Pause — screen clears before Ship 4 ──
+	await get_tree().create_timer(1.0).timeout
+	
+	# ── EnemyShip_4 Entrance ──
+	_start_saturn_ship4_entrance()
+	if player and is_instance_valid(player): player.upgrade_fire_rate()
+
+func _start_saturn_ship4_entrance() -> void:
+	# Lock player shooting for dramatic effect
+	if is_instance_valid(player):
+		player.shoot_locked = true
+	
+	# Parallax slowdown for tension
+	var settle_tween = create_tween()
+	settle_tween.tween_method(pm.set_target_speed, 900.0, 300.0, 1.0).set_trans(Tween.TRANS_SINE)
+	
+	# Warning flash — Saturn gold
+	hud.flash_warning(Color(1.0, 0.85, 0.2, 1.0))
+	hud.show_shooting_locked()
+	shake_camera(3.0, 0.4)
+	
+	await get_tree().create_timer(0.8).timeout
+	
+	# Camera zoom for dramatic effect
+	var zoom_tween = create_tween()
+	zoom_tween.tween_property(camera, "zoom", Vector2(1.05, 1.05), 1.5).set_trans(Tween.TRANS_SINE)
+	
+	# Spawn EnemyShip_4
+	var ship = enemy_ship_4_scene.instantiate() as BaseEnemy
+	if not ship:
+		if is_instance_valid(player): player.shoot_locked = false
+		return
+	
+	ship.global_position = Vector2(201, -120)
+	ship.type = BaseEnemy.Type.STATIONARY
+	ship.hp = 400
+	ship.points = 999
+	ship.speed = 180
+	ship.ai_shoot_interval = 2.5
+	_saturn_ship4 = ship
+	
+	# Connect signals — EnemyShip_4 shoots!
+	ship.killed.connect(_on_enemy_killed)
+	ship.hit.connect(_on_saturn_ship4_hit)
+	ship.despawned.connect(_on_saturn_ship4_destroyed)
+	if ship.has_signal("laser_shot"):
+		ship.laser_shot.connect(_on_enemy_ship_4_laser_shot)
+	if ship.has_signal("meteor_shot"):
+		ship.meteor_shot.connect(_on_enemy_meteor_shot)
+	
+	boss_spawned = true
+	timer.stop()
+	_spawn_init(ship)
+	enemy_container.add_child(ship)
+	
+	# Play entrance animation
+	var anim_sprite = ship.find_child("AnimatedEnemyShip_4")
+	if anim_sprite and anim_sprite is AnimatedSprite2D:
+		anim_sprite.stop()
+		anim_sprite.play("EnemyShip4")
+	
+	# Fly-in
+	ship._formation_pos = Vector2(201, 250)
+	if ship.has_method("play_fly_in"):
+		ship.play_fly_in(Vector2(201, 250), 1.5)
+	
+	# Show HP bar
+	hud.show_enemy_hp_bar(ship.hp, "")
+	
+	# Hold shoot lock
+	await get_tree().create_timer(2.0).timeout
+	
+	# Restore parallax and camera
+	var restore_tween = create_tween().set_parallel(true)
+	restore_tween.tween_method(pm.set_target_speed, 300.0, 600.0, 1.0).set_trans(Tween.TRANS_SINE)
+	restore_tween.tween_property(camera, "zoom", Vector2.ONE, 0.8).set_trans(Tween.TRANS_SINE)
+	
+	# Second warning flash
+	hud.flash_warning(Color(1.0, 0.85, 0.2, 1.0))
+	shake_camera(2.0, 0.2)
+	
+	# Unlock shooting — fight!
+	if is_instance_valid(player):
+		player.shoot_locked = false
+
+func _on_saturn_ship4_hit() -> void:
+	sfx_manager.play_sfx(hit_sound.stream, -18.0)
+	if is_instance_valid(_saturn_ship4):
+		hud.update_enemy_hp_bar(_saturn_ship4.hp)
+
+func _on_saturn_ship4_destroyed(_node: Node) -> void:
+	if not is_instance_valid(_saturn_ship4): return
+	
+	# Victory celebration
+	shake_camera(4.0, 0.5)
+	hud.flash_warning(Color(1.0, 0.85, 0.2, 1.0))  # gold flash
+	
+	var death_pos = _saturn_ship4.global_position
+	for i in range(12):
+		_drop_bonus_coin_at(Vector2(death_pos.x + randf_range(-80, 80), death_pos.y + randf_range(-40, 40)))
+	
+	# Power-up reward
+	var reward_scene = [laser_boost_scene, missile_boost_scene, shield_boost_scene, speed_boost_scene].pick_random()
+	if reward_scene:
+		var reward = reward_scene.instantiate()
+		reward.position = Vector2(death_pos.x, death_pos.y - 30)
+		if powerup_container: powerup_container.add_child.call_deferred(reward)
+		else: add_child.call_deferred(reward)
+	
+	_saturn_ship4 = null
+	hud.hide_enemy_hp_bar()
+	boss_spawned = false
+	formation_stage = 0
+	_wave_active = false
+	
+	# Resume wave combat (deferred to avoid await issues)
+	get_tree().create_timer(3.0).timeout.connect(_restart_waves_after_saturn, CONNECT_ONE_SHOT)
+
+func _restart_waves_after_saturn() -> void:
+	formations_enabled = true
+	if game_started and not boss_spawned and not _is_transitioning:
+		formation_stage = 0
+		_wave_active = false
+		_is_waiting_for_next_wave = false
+		timer.start()
+		_on_enemy_spawn_timer_timeout()
+
 func spawn_enemy(scene, pos, speed_override = -1.0, points_override = -1, scale_override = Vector2.ZERO, hp_override = -1):
 	var e = scene.instantiate()
 	e.global_position = pos
@@ -2057,10 +2368,10 @@ func spawn_enemy(scene, pos, speed_override = -1.0, points_override = -1, scale_
 ## to their formation positions. Creates a snake-trail cascade effect.
 func _spawn_swoop_formation(scene: PackedScene, positions: Array[Vector2], ship_scale: Vector2, row_count: int) -> void:
 	var view_w = get_viewport_rect().size.x
-	var cols_per_row = maxi(positions.size() / maxi(row_count, 1), 1)
+	var cols_per_row = maxi(int(positions.size() / float(maxi(row_count, 1))), 1)
 	var idx := 0
 	for pos in positions:
-		var row = idx / cols_per_row
+		var row = int(idx / cols_per_row)
 		var from_left = (row % 2 == 0)
 		# Start far off-screen for dramatic entrance
 		var start_x = -120.0 if from_left else view_w + 120.0
@@ -2071,8 +2382,9 @@ func _spawn_swoop_formation(scene: PackedScene, positions: Array[Vector2], ship_
 		if not e: idx += 1; continue
 		e.global_position = start_pos
 		e.scale = ship_scale
-		e.hp = 6
-		e.type = BaseEnemy.Type.DIVER
+		e.hp = 3
+		e.points = 65
+		e.type = BaseEnemy.Type.STATIONARY
 		e.ai_shoot_interval = 9999.0
 		e._formation_pos = pos
 		e.is_spawning = true
@@ -2112,8 +2424,6 @@ func _spawn_swoop_formation(scene: PackedScene, positions: Array[Vector2], ship_
 			if is_instance_valid(enemy_ref):
 				enemy_ref.is_spawning = false
 				enemy_ref.rotation = 0.0
-				enemy_ref._diver_state = BaseEnemy.DiverState.HOLD
-				enemy_ref._dive_timer = randf_range(5.0, 8.0)  # Hold longer so player sees the formation
 		)
 		
 		idx += 1
@@ -2134,7 +2444,9 @@ func spawn_formation():
 		_: scene = large_enemy_scene
 		
 	# After EnemyShip_3 defeat: swarming formations with Space Shooter-style entrance
-	if _jupiter_boss_defeated and current_stage == Stage.JUPITER:
+	# Stop Ship_3 formations when approaching Saturn (10k buffer) — use meteors instead
+	var _near_saturn := score >= 54000
+	if _jupiter_boss_defeated and current_stage == Stage.JUPITER and not _near_saturn:
 		var ship3_scale = Vector2(0.25, 0.25)
 		var rows = randi_range(6, 8)
 		var cols = randi_range(7, 10)
@@ -2154,13 +2466,13 @@ func spawn_formation():
 	match pattern:
 		0: 
 			for i in range(-1, 2): 
-				spawn_enemy(scene, Vector2(center_x + i * 80, 150))
+				spawn_enemy(scene, Vector2(center_x + i * 80, 150), -1.0, 65)
 		1: 
 			for i in range(-1, 2): 
-				spawn_enemy(scene, Vector2(center_x + i * 70, 150 + abs(i) * 50))
+				spawn_enemy(scene, Vector2(center_x + i * 70, 150 + abs(i) * 50), -1.0, 65)
 		2: 
 			for i in range(3): 
-				spawn_enemy(scene, Vector2(center_x, 100 + i * 100))
+				spawn_enemy(scene, Vector2(center_x, 100 + i * 100), -1.0, 65)
 	current_formation_index += 1
 
 func spawn_minions(pos):
@@ -2201,9 +2513,9 @@ func _on_enemy_spawn_timer_timeout() -> void:
 			_ship3_wave_count += 1
 		else:
 			# Normal meteor formation wave (back to regular patterns)
-			var pattern_name = WAVE_SEQUENCE[formation_counter % WAVE_SEQUENCE.size()]
+			var inner_pattern = WAVE_SEQUENCE[formation_counter % WAVE_SEQUENCE.size()]
 			formation_counter += 1
-			spawn_meteor_formation(pattern_name)
+			spawn_meteor_formation(inner_pattern)
 			_ship3_wave_count += 1
 			# After 2 Ship_3 + 2 meteor waves, reset cycle
 			if _ship3_wave_count >= 4:
@@ -2231,13 +2543,14 @@ func _get_formation_scene(is_leader: bool = false) -> PackedScene:
 			if _jupiter_boss_defeated: return enemy_ship_3_scene
 			return large_enemy_scene if is_leader else moon_enemy_2
 		Stage.SATURN:
-			return diver_enemy_scene if is_leader else [moon_enemy_1, diver_enemy_scene].pick_random()
+			return enemy_ship_4_scene if is_leader else [diver_enemy_scene, enemy_ship_4_scene].pick_random()
 		_:
 			return large_enemy_scene if is_leader else moon_enemy_1
 
 func spawn_meteor_formation(type: String):
 	# After Jupiter boss: redirect to Ship_3 swarm only during Ship_3 phase (count < 2)
-	if _jupiter_boss_defeated and _ship3_wave_count < 2:
+	# Skip Ship_3 redirect when approaching Saturn — let meteors spawn instead
+	if _jupiter_boss_defeated and _ship3_wave_count < 2 and score < 54000:
 		spawn_formation()
 		return
 	var view_size = get_viewport_rect().size
@@ -2258,7 +2571,7 @@ func spawn_meteor_formation(type: String):
 				return
 			for target_pos in positions:
 				var s = _spawn_ship(target_pos, 0.0, generic_scene)
-				if s: s.type = BaseEnemy.Type.STATIONARY; s.hp = 12
+				if s: s.type = BaseEnemy.Type.STATIONARY; s.hp = 12; s.points = 65
 		"X_PATTERN":
 			var center = Vector2(201, 250)
 			var x_offsets = [Vector2(-120,-120), Vector2(-60,-60), Vector2(0,0), Vector2(60,-60), Vector2(120,-120),
@@ -2272,27 +2585,27 @@ func spawn_meteor_formation(type: String):
 				return
 			for target_pos in positions:
 				var s = _spawn_ship(target_pos, 0.0, generic_scene)
-				if s: s.type = BaseEnemy.Type.STATIONARY; s.hp = 12
+				if s: s.type = BaseEnemy.Type.STATIONARY; s.hp = 12; s.points = 65
 		"DOUBLE_V":
 			var cx = 201
 			var dv_count = 10 if _jupiter_boss_defeated else 5
 			var dv_spread = 35 if _jupiter_boss_defeated else 60
 			var positions: Array[Vector2] = []
 			for i in range(dv_count):
-				var half = dv_count / 2
+				var half = int(dv_count / 2.0)
 				positions.append(Vector2(cx + (i - half) * dv_spread, 120 + abs(i - half) * 40))
 				positions.append(Vector2(cx + (i - half) * dv_spread, 300 + abs(i - half) * 40))
 			if _jupiter_boss_defeated:
 				_spawn_swoop_formation(generic_scene, positions, Vector2(0.25, 0.25), 4)
 				return
 			for i in range(dv_count):
-				var half = dv_count / 2
+				var half = int(dv_count / 2.0)
 				var target1 = Vector2(cx + (i - half) * dv_spread, 120 + abs(i - half) * 40)
 				var target2 = Vector2(cx + (i - half) * dv_spread, 300 + abs(i - half) * 40)
 				var s1 = _spawn_ship(target1, 0.0, generic_scene)
 				var s2 = _spawn_ship(target2, 0.0, generic_scene)
-				if s1: s1.hp = 12; s1.type = BaseEnemy.Type.STATIONARY
-				if s2: s2.hp = 12; s2.type = BaseEnemy.Type.STATIONARY
+				if s1: s1.hp = 12; s1.type = BaseEnemy.Type.STATIONARY; s1.points = 65
+				if s2: s2.hp = 12; s2.type = BaseEnemy.Type.STATIONARY; s2.points = 65
 				if s1 and s1.has_method("play_fly_in"): s1.play_fly_in(target1, 0.9)
 				if s2 and s2.has_method("play_fly_in"): s2.play_fly_in(target2, 1.1)
 		"GRID":
@@ -2300,7 +2613,7 @@ func spawn_meteor_formation(type: String):
 			var rows = 7 if _jupiter_boss_defeated else 3
 			var spacing_x = 38 if _jupiter_boss_defeated else 100
 			var spacing_y = 35 if _jupiter_boss_defeated else 80
-			var grid_start_x = 201 - (cols - 1) * spacing_x / 2
+			var grid_start_x = 201 - (cols - 1) * spacing_x / 2.0
 			var positions: Array[Vector2] = []
 			for x in range(cols):
 				for y in range(rows):
@@ -2310,7 +2623,7 @@ func spawn_meteor_formation(type: String):
 				return
 			for target_pos in positions:
 				var s = _spawn_ship(target_pos, 0.0, generic_scene)
-				if s: s.type = BaseEnemy.Type.STATIONARY; s.hp = 12
+				if s: s.type = BaseEnemy.Type.STATIONARY; s.hp = 12; s.points = 65
 				if s and s.has_method("play_fly_in"): s.play_fly_in(target_pos, 0.6)
 		"WALL":
 			var wall_count = 12 if _jupiter_boss_defeated else 5
@@ -2325,7 +2638,7 @@ func spawn_meteor_formation(type: String):
 				return
 			for target_pos in positions:
 				var s = _spawn_ship(target_pos, 0.0, generic_scene)
-				if s: s.type = BaseEnemy.Type.STATIONARY; s.hp = 12
+				if s: s.type = BaseEnemy.Type.STATIONARY; s.hp = 12; s.points = 65
 				if s and s.has_method("play_fly_in"): s.play_fly_in(target_pos, 0.5)
 		"DIAMOND":
 			var center = Vector2(201, -100)
@@ -2345,7 +2658,7 @@ func spawn_meteor_formation(type: String):
 				return
 			for target_pos in positions:
 				var s = _spawn_ship(target_pos, 0.0, generic_scene)
-				if s: s.type = BaseEnemy.Type.STATIONARY; s.hp = 12
+				if s: s.type = BaseEnemy.Type.STATIONARY; s.hp = 12; s.points = 65
 				if s and s.has_method("play_fly_in"): s.play_fly_in(target_pos, 0.8)
 		"SCATTER":
 			var scatter_count = 30 if _jupiter_boss_defeated else 6
@@ -2357,7 +2670,7 @@ func spawn_meteor_formation(type: String):
 				return
 			for target_pos in positions:
 				var s = _spawn_ship(target_pos, 0.0, generic_scene)
-				if s: s.type = BaseEnemy.Type.STATIONARY; s.hp = 12
+				if s: s.type = BaseEnemy.Type.STATIONARY; s.hp = 12; s.points = 65
 				if s and s.has_method("play_fly_in"): s.play_fly_in(target_pos, randf_range(0.4, 0.9))
 		"SQUAD":
 			var squad_cx = randf_range(100, view_size.x - 100)
@@ -2367,20 +2680,20 @@ func spawn_meteor_formation(type: String):
 			var squad_spacing_y = 38 if _jupiter_boss_defeated else 70
 			var positions: Array[Vector2] = []
 			for i in range(squad_count):
-				var row = i / squad_cols
+				var row = int(i / squad_cols)
 				var col = i % squad_cols
 				positions.append(Vector2(squad_cx - 80 + col * squad_spacing_x, 100 + row * squad_spacing_y))
 			if _jupiter_boss_defeated:
-				_spawn_swoop_formation(generic_scene, positions, Vector2(0.25, 0.25), (squad_count / squad_cols) + 1)
+				_spawn_swoop_formation(generic_scene, positions, Vector2(0.25, 0.25), int(squad_count / squad_cols) + 1)
 				return
 			for target_pos in positions:
 				var s = _spawn_ship(target_pos, 0.0, generic_scene)
-				if s: s.type = BaseEnemy.Type.STATIONARY; s.hp = 12
+				if s: s.type = BaseEnemy.Type.STATIONARY; s.hp = 12; s.points = 65
 				if s and s.has_method("play_fly_in"): s.play_fly_in(target_pos, 0.6)
 		"V":
 			var v_cx = randf_range(100, view_size.x - 100)
 			var v_count = 17 if _jupiter_boss_defeated else 5
-			var half = v_count / 2
+			var half = int(v_count / 2.0)
 			var v_spread = 22 if _jupiter_boss_defeated else 45
 			var positions: Array[Vector2] = []
 			for i in range(v_count):
@@ -2390,7 +2703,7 @@ func spawn_meteor_formation(type: String):
 				return
 			for target_pos in positions:
 				var s = _spawn_ship(target_pos, 0.0, generic_scene)
-				if s: s.type = BaseEnemy.Type.STATIONARY; s.hp = 12
+				if s: s.type = BaseEnemy.Type.STATIONARY; s.hp = 12; s.points = 65
 				if s and s.has_method("play_fly_in"): s.play_fly_in(target_pos, 0.5)
 		"CIRCLE":
 			var center = Vector2(201, -180)
@@ -2419,20 +2732,20 @@ func spawn_meteor_formation(type: String):
 			var center_y = 200.0
 			var spread_y = 50.0
 			for i in range(pincer_count):
-				var y_pos = center_y + (i - pincer_count / 2) * spread_y
+				var y_pos = center_y + (i - pincer_count / 2.0) * spread_y
 				# Left group — fly in from off-screen left
-				var left_scene = _get_formation_scene(i == pincer_count / 2)
+				var left_scene = _get_formation_scene(i == int(pincer_count / 2.0))
 				var sl = _spawn_ship(Vector2(-80, y_pos - 60 * i), 0.0, left_scene)
 				if sl:
-					sl.type = BaseEnemy.Type.STATIONARY; sl.hp = 3
+					sl.type = BaseEnemy.Type.STATIONARY; sl.hp = 3; sl.points = 65
 					var target_l = Vector2(100 + i * 15, y_pos)
 					if sl.has_method("play_fly_in"): sl.play_fly_in(target_l, 1.0)
 					if current_stage >= Stage.MARS: sl.set_meta("use_spread_fan", true)
 				# Right group — fly in from off-screen right
-				var right_scene = _get_formation_scene(i == pincer_count / 2)
+				var right_scene = _get_formation_scene(i == int(pincer_count / 2.0))
 				var sr = _spawn_ship(Vector2(view_size.x + 80, y_pos - 60 * i), 0.0, right_scene)
 				if sr:
-					sr.type = BaseEnemy.Type.STATIONARY; sr.hp = 3
+					sr.type = BaseEnemy.Type.STATIONARY; sr.hp = 3; sr.points = 65
 					var target_r = Vector2(view_size.x - 100 - i * 15, y_pos)
 					if sr.has_method("play_fly_in"): sr.play_fly_in(target_r, 1.0)
 					if current_stage >= Stage.MARS: sr.set_meta("use_spread_fan", true)
@@ -2455,13 +2768,16 @@ func _spawn_ship(pos: Vector2, speed_override: float = 0.0, custom_scene: Packed
 		s.killed.connect(_on_enemy_killed)
 	if not s.hit.is_connected(_on_enemy_hit):
 		s.hit.connect(_on_enemy_hit)
-	# Ship laser handlers — route Ship 1 and Ship 2 to their respective laser scenes
+	# Ship laser handlers — route Ship 1, Ship 2, Ship 4 to their respective laser scenes
 	if scene_to_use == enemy_ship_scene:
 		if s.has_signal("laser_shot") and not s.laser_shot.is_connected(_on_enemy_ship_laser_shot):
 			s.laser_shot.connect(_on_enemy_ship_laser_shot)
 	elif scene_to_use == enemy_ship_2_scene:
 		if s.has_signal("laser_shot") and not s.laser_shot.is_connected(_on_enemy_ship_2_laser_shot):
 			s.laser_shot.connect(_on_enemy_ship_2_laser_shot)
+	elif scene_to_use == enemy_ship_4_scene:
+		if s.has_signal("laser_shot") and not s.laser_shot.is_connected(_on_enemy_ship_4_laser_shot):
+			s.laser_shot.connect(_on_enemy_ship_4_laser_shot)
 	else:
 		if s.has_signal("laser_shot") and not s.laser_shot.is_connected(_on_enemy_laser_shot):
 			s.laser_shot.connect(_on_enemy_laser_shot)
@@ -2494,6 +2810,8 @@ func _spawn_single_meteor(pos: Vector2, speed_override: float = 0.0, target_scal
 	m.set_meta("spawn_x", pos.x)
 	if speed_override > 0: m.speed = speed_override
 	m.movement_strategy = SimpleMovement.new()
+	# Size-based meteor points
+	m.points = _get_meteor_points_for_scale(target_scale.x)
 	
 	_spawn_init(m)
 	if not m.killed.is_connected(_on_enemy_killed):
@@ -2526,13 +2844,17 @@ func _get_stage_meteor_texture() -> Texture2D:
 		_: return _meteor_textures_red.pick_random()
 
 func shake_camera(intensity: float, duration: float):
-	if !camera: return
+	if !camera or not GraphicsSettings.screen_shake_on: return
 	var damp_fn = func(v): 
 		var damp = v / intensity if intensity > 0 else 0.0
 		camera.offset = Vector2(randf_range(-v, v), randf_range(-v, v)) * damp
 	var shake_tween = create_tween()
 	shake_tween.tween_method(damp_fn, intensity, 0.0, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	shake_tween.tween_callback(func(): camera.offset = Vector2.ZERO)
+
+# ── Live graphics quality update (called when player changes setting mid-game) ──
+func _on_graphics_quality_changed(_new_quality) -> void:
+	GraphicsSettings.apply()
 
 # ── Combo Gift: Impossible Wave ──
 func _on_combo_gift_spawned() -> void:
@@ -2577,14 +2899,18 @@ func _apply_enemy_killed(points: int, pos: Vector2):
 	var explosion_s: PackedScene = explosion_scene
 	explosion = pool_manager.get_node_from_pool(explosion_s)
 	if points >= 500:
-		explosion.scale = Vector2(0.7, 0.7)
+		explosion.scale = Vector2(1.5, 1.5)  # Boss — big explosion
 		shake_camera(10.0, 0.5)
 	elif _jupiter_boss_defeated and current_stage == Stage.JUPITER:
-		# Mini-explosions for tiny ships — scale down, lighter shake
-		explosion.scale = Vector2(0.3, 0.3)
+		# Mini-explosions for tiny ships
+		explosion.scale = Vector2(0.4, 0.4)
 		var combo_shake = min(1.0 + _rapid_kill_count * 0.2, 4.0)
 		shake_camera(combo_shake, 0.06)
+	elif points >= 200:
+		explosion.scale = Vector2(0.8, 0.8)  # Medium enemy
+		shake_camera(3.0, 0.15)
 	else:
+		explosion.scale = Vector2(0.6, 0.6)  # Small enemy / meteor
 		shake_camera(2.0, 0.1)
 	
 	if not explosion.get_parent():
@@ -2601,9 +2927,10 @@ func _apply_enemy_killed(points: int, pos: Vector2):
 	
 	self.score += points
 	
-	# ── Combo escalation (visual effects only, no text) ──
-	if _rapid_kill_count >= 10:
-		hud.flash_warning(Color(1.0, 0.5, 0.1, 1.0))
+	# 1945-style floating score popup
+	_spawn_score_popup(pos, points)
+	
+	# ── Combo escalation ──
 	
 	if coin_boost_scene and randf() < 0.15 and not _boosts_paused:
 		var pu = coin_boost_scene.instantiate()
@@ -2631,10 +2958,10 @@ func _on_missile_fire_pressed():
 	if player and is_instance_valid(player) and player.get_missile_charges() > 0:
 		player.shoot_missiles()
 
-func _on_player_hit(current_hp: int) -> void:
+func _on_player_hit(_current_hp: int) -> void:
 	# HP bar shows lives remaining; damage feedback is visual only (flash + shake)
 	shake_camera(5.0, 0.15)
-	if death_flash:
+	if death_flash and GraphicsSettings.shaders_on:
 		death_flash.visible = true; death_flash.color = Color(1.0, 0.2, 0.2, 0.4)
 		var ft = create_tween()
 		ft.tween_property(death_flash, "color:a", 0.0, 0.15)
@@ -2651,13 +2978,13 @@ func _on_player_killed():
 
 	# ── Death effects (always play) ──
 	Engine.time_scale = 0.05
-	if death_flash:
+	if death_flash and GraphicsSettings.shaders_on:
 		death_flash.visible = true; death_flash.color.a = 0.8
 		var ft = create_tween()
 		ft.tween_property(death_flash, "color:a", 0.0, 0.1)
 		ft.tween_callback(func(): death_flash.visible = false)
 	shake_camera(8.0, 0.2)
-	if death_blur:
+	if death_blur and GraphicsSettings.blur_on:
 		death_blur.visible = true
 		var bt = create_tween()
 		bt.tween_method(func(v): death_blur.material.set_shader_parameter("lod", v), 0.0, 2.0, 0.2)
@@ -2699,7 +3026,7 @@ func _on_player_killed():
 	if lives > 0:
 		# ── Respawn: brief pause then bring player back at default spawn ──
 		await get_tree().create_timer(1.5).timeout
-		if death_blur:
+		if death_blur and GraphicsSettings.blur_on:
 			var blur_out = create_tween()
 			blur_out.tween_method(func(v): death_blur.material.set_shader_parameter("lod", v), 2.0, 0.0, 0.3)
 			blur_out.tween_callback(func(): death_blur.visible = false)
@@ -2720,7 +3047,7 @@ func _on_player_killed():
 		if music_manager: music_manager.stop_music(); music_manager.set_intensity(0.0)
 		if game_over_sound: game_over_sound.play()
 		await get_tree().create_timer(1.5).timeout
-		if death_blur:
+		if death_blur and GraphicsSettings.blur_on:
 			var blur_out = create_tween()
 			blur_out.tween_method(func(v): death_blur.material.set_shader_parameter("lod", v), 2.0, 0.0, 0.3)
 			blur_out.tween_callback(func(): death_blur.visible = false)
@@ -2734,6 +3061,33 @@ func _on_player_killed():
 
 ## Spawns a short-lived debris particle burst at the given position.
 ## debris_scale controls the size: 0.3 for swarm kills, 1.0 for normal.
+## 1945-style floating score popup at the enemy's death position.
+func _spawn_score_popup(pos: Vector2, points: int) -> void:
+	var label = Label.new()
+	label.text = "+" + str(points)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.position = pos - Vector2(30, 10)
+	label.z_index = 100
+	
+	# Style: gold, bold, outlined
+	var settings = LabelSettings.new()
+	var font = load("res://asset/Bonus/Font/Orbitron-ExtraBold-BF66babf320fac7.ttf")
+	if font:
+		settings.font = font
+	settings.font_size = 14
+	settings.font_color = Color(1.0, 0.85, 0.2, 1.0)  # gold
+	settings.outline_size = 2
+	settings.outline_color = Color(0.3, 0.15, 0.0, 0.8)
+	label.label_settings = settings
+	
+	add_child(label)
+	
+	# Float up + fade out
+	var tw = create_tween().set_parallel(true)
+	tw.tween_property(label, "position:y", pos.y - 60, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(label, "modulate:a", 0.0, 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(label.queue_free)
+
 func _spawn_death_debris(pos: Vector2, debris_scale: float = 1.0) -> void:
 	var particles = CPUParticles2D.new()
 	particles.emitting = true

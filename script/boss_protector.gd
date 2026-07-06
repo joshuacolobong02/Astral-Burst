@@ -16,7 +16,7 @@ var _is_dying = false
 
 var independent = false
 var direction = Vector2.DOWN
-var explosion_scene = preload("res://scene/explosion.tscn")
+var explosion_scene = preload("res://scene/explode_animate.tscn")
 
 func _ready():
 	# Don't show HP label for minions to reduce clutter
@@ -48,11 +48,11 @@ func _physics_process(delta):
 		orbit_angle += orbit_speed * delta
 		position = Vector2(cos(orbit_angle), sin(orbit_angle)) * orbit_radius
 		
-		# Shooting logic (Only when orbiting)
-		ai_shoot_timer -= delta
-		if ai_shoot_timer <= 0:
-			shoot()
-			reset_shoot_timer()
+		# Shooting disabled — meteors only orbit, no attacking
+		#ai_shoot_timer -= delta
+		#if ai_shoot_timer <= 0:
+		#	shoot()
+		#	reset_shoot_timer()
 			
 	_clamp_to_screen()
 

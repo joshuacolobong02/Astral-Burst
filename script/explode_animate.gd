@@ -1,13 +1,26 @@
 extends Node2D
 
 @onready var animated_sprite = $AnimatedSprite2D
+var _cleanup_timer: float = -1.0
 
 func _ready():
-	if not animated_sprite.animation_finished.is_connected(_on_animation_finished):
+	if animated_sprite and not animated_sprite.animation_finished.is_connected(_on_animation_finished):
 		animated_sprite.animation_finished.connect(_on_animation_finished)
 	reset_pool_state()
 
+func _process(delta):
+	# Fallback: guaranteed cleanup after 1.5s so explosions NEVER get stuck
+	if _cleanup_timer >= 0.0:
+		_cleanup_timer -= delta
+		if _cleanup_timer <= 0.0:
+			_cleanup_timer = -1.0
+			_return_to_pool()
+
 func reset_pool_state():
+	show()
+	modulate.a = 1.0
+	_cleanup_timer = 0.8  # Guaranteed cleanup after 0.8 seconds
+	
 	# Randomize rotation for variety
 	rotation = randf_range(0, TAU)
 	
@@ -24,25 +37,36 @@ func reset_pool_state():
 	# Light flash
 	if has_node("PointLight2D"):
 		$PointLight2D.enabled = true
-		$PointLight2D.energy = 1.0 # Assuming 1.0 is default
+		$PointLight2D.energy = 1.0
 		var lt = create_tween()
 		lt.tween_property($PointLight2D, "energy", 0.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	
-	var asp = animated_sprite if is_instance_valid(animated_sprite) else get_node_or_null("AnimatedSprite2D")
+	# Play the animation — try all possible names
+	var asp = get_node_or_null("AnimatedSprite2D")
 	if asp and asp.sprite_frames:
-		if asp.sprite_frames.has_animation("explosion_boss"):
-			asp.play("explosion_boss")
-		elif asp.sprite_frames.has_animation("boss_explosion"):
-			asp.play("boss_explosion")
+		asp.stop()
+		asp.frame = 0
+		# Find the first valid animation name
+		var anim_found := ""
+		for anim in asp.sprite_frames.get_animation_names():
+			anim_found = anim
+			break
+		if anim_found != "":
+			asp.play(anim_found)
 		else:
-			asp.play("Explosion")
+			# No animation found — just auto-cleanup via timer
+			pass
 
 func _on_animation_finished():
-	# Wait for particles if they are still emitting
-	if has_node("Sparks") and $Sparks.emitting:
-		await get_tree().create_timer(0.5).timeout
-	
-	var game = get_tree().current_scene
+	_return_to_pool()
+
+func _return_to_pool():
+	_cleanup_timer = -1.0
+	hide()
+	if not is_inside_tree(): return
+	var tree = get_tree()
+	if tree == null: return
+	var game = tree.current_scene
 	if game and "pool_manager" in game and is_instance_valid(game.pool_manager):
 		game.pool_manager.return_to_pool(self, "res://scene/explode_animate.tscn")
 	else:

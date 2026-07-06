@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://bf8bwipfysoba"]
+[gd_scene format=3 uid="uid://dtler33g45vrs"]
 
 [ext_resource type="Script" uid="uid://b3eof3dpd6emp" path="res://script/boss_behavior.gd" id="1_ura"]
 [ext_resource type="Texture2D" uid="uid://pq7tbl7x12u" path="res://asset/PNG/Guardian/Guardian6.png" id="2_ura"]

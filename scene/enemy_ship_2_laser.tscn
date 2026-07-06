@@ -1,0 +1,158 @@
+[gd_scene format=3 uid="uid://bw3u1w03k2lpi"]
+
+[ext_resource type="Script" uid="uid://c4siutlhek33g" path="res://script/enemy_laser.gd" id="1_laser"]
+[ext_resource type="Texture2D" uid="uid://b3sim4ha02xav" path="res://asset/PNG/Lasers/EnemyShip_2_Laser.png" id="2_tex"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_laser"]
+radius = 8.0
+height = 22.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tx14c"]
+atlas = ExtResource("2_tex")
+region = Rect2(0, 0, 97, 55)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i64wa"]
+atlas = ExtResource("2_tex")
+region = Rect2(97, 0, 97, 55)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qou62"]
+atlas = ExtResource("2_tex")
+region = Rect2(194, 0, 97, 55)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k06uw"]
+atlas = ExtResource("2_tex")
+region = Rect2(291, 0, 97, 55)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_74xwg"]
+atlas = ExtResource("2_tex")
+region = Rect2(388, 0, 97, 55)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ux0dm"]
+atlas = ExtResource("2_tex")
+region = Rect2(485, 0, 97, 55)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yx3vq"]
+atlas = ExtResource("2_tex")
+region = Rect2(582, 0, 97, 55)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eiypa"]
+atlas = ExtResource("2_tex")
+region = Rect2(679, 0, 97, 55)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8yew5"]
+atlas = ExtResource("2_tex")
+region = Rect2(776, 0, 97, 55)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i1u4v"]
+atlas = ExtResource("2_tex")
+region = Rect2(873, 0, 97, 55)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_45j8j"]
+atlas = ExtResource("2_tex")
+region = Rect2(970, 0, 97, 55)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fgfoj"]
+atlas = ExtResource("2_tex")
+region = Rect2(1067, 0, 97, 55)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3y0ng"]
+atlas = ExtResource("2_tex")
+region = Rect2(1164, 0, 97, 55)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rxu76"]
+atlas = ExtResource("2_tex")
+region = Rect2(1261, 0, 97, 55)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6fok3"]
+atlas = ExtResource("2_tex")
+region = Rect2(1358, 0, 97, 55)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_prwgs"]
+atlas = ExtResource("2_tex")
+region = Rect2(1455, 0, 97, 55)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ihqlp"]
+atlas = ExtResource("2_tex")
+region = Rect2(1552, 0, 97, 55)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_wp8yp"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tx14c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i64wa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qou62")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k06uw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_74xwg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ux0dm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yx3vq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eiypa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8yew5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i1u4v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_45j8j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fgfoj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3y0ng")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rxu76")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6fok3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_prwgs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ihqlp")
+}],
+"loop": true,
+"name": &"EnemyShip_2_LaserAnimate",
+"speed": 5.0
+}]
+
+[node name="EnemyShip2Laser" type="Area2D" unique_id=1913790705]
+collision_layer = 18
+collision_mask = 4
+script = ExtResource("1_laser")
+use_natural_color = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=433751097]
+shape = SubResource("CapsuleShape2D_laser")
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=330447722]
+rect = Rect2(-8, -30, 16, 60)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2038260814]
+position = Vector2(-1.9073486e-06, -2.9999962)
+rotation = 1.5707964
+scale = Vector2(0.49413267, 0.4438443)
+sprite_frames = SubResource("SpriteFrames_wp8yp")
+animation = &"EnemyShip_2_LaserAnimate"
+frame_progress = 0.29924875
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="screen_exited" from="VisibleOnScreenNotifier2D" to="." method="_on_visible_on_screen_notifier_2d_screen_exited"]

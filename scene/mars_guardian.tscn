@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3 uid="uid://cqj18xb0srnaa"]
+[gd_scene format=3 uid="uid://ynxiow3j5i26"]
 
 [ext_resource type="Script" uid="uid://b3eof3dpd6emp" path="res://script/boss_behavior.gd" id="1_mars"]
 [ext_resource type="Texture2D" uid="uid://cyfp5eng6x0ji" path="res://asset/PNG/Guardian/Guardian2.png" id="2_85x1e"]
@@ -6,7 +6,7 @@
 [sub_resource type="CircleShape2D" id="CircleShape2D_boss"]
 radius = 32.0
 
-[node name="MarsGuardian" type="Area2D"]
+[node name="MarsGuardian" type="Area2D" unique_id=1483034813]
 scale = Vector2(0.75, 0.75)
 collision_layer = 2
 collision_mask = 3
@@ -15,19 +15,19 @@ speed = 70
 hp = 30
 points = 1500
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1390770316]
 texture_filter = 1
 position = Vector2(-3.8146973e-06, 0.2857132)
 scale = Vector2(0.099478625, 0.112834826)
 texture = ExtResource("2_85x1e")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=166306494]
 shape = SubResource("CircleShape2D_boss")
 
-[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="."]
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=439659035]
 position = Vector2(0, -60)
 
-[node name="HPLabel" type="Label" parent="."]
+[node name="HPLabel" type="Label" parent="." unique_id=325577052]
 offset_left = -20.0
 offset_top = -16.0
 offset_right = 20.0

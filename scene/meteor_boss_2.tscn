@@ -1,8 +1,8 @@
-[gd_scene format=3 uid="uid://blynmupro7cba"]
+[gd_scene format=3 uid="uid://caerg01txetif"]
 
 [ext_resource type="Script" uid="uid://s50ppge2ulxo" path="res://script/boss_behavior_2.gd" id="1_boss"]
 [ext_resource type="Texture2D" uid="uid://b2ud1d8uoj42f" path="res://asset/PNG/Enemies/BigBoss2.png" id="2_tex"]
-[ext_resource type="PackedScene" uid="uid://dnqw4tufrulsc" path="res://scene/boss_protector.tscn" id="3_prot"]
+[ext_resource type="PackedScene" uid="uid://b84demlr2v12d" path="res://scene/boss_protector.tscn" id="3_prot"]
 [ext_resource type="Shader" uid="uid://bjjc51ltcvy7a" path="res://script/hit_outline.gdshader" id="4_fk61f"]
 [ext_resource type="Texture2D" uid="uid://lho8gilexanq" path="res://asset/PNG/Guardian/GuardianRed5.png" id="5_g5"]
 [ext_resource type="Texture2D" uid="uid://cwugwvjr7vrul" path="res://asset/PNG/Guardian/GuardianRed7.png" id="6_g7"]
@@ -21,29 +21,21 @@ _data = {
 &"idle": SubResource("Animation_idle")
 }
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fk61f"]
+resource_local_to_scene = true
+shader = ExtResource("4_fk61f")
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_fydpj"]
 resource_local_to_scene = true
 shader = ExtResource("4_fk61f")
-shader_parameter/outline_color = Color(1, 0, 0, 1)
-shader_parameter/outline_width = 0.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_8l40g"]
 resource_local_to_scene = true
 shader = ExtResource("4_fk61f")
-shader_parameter/outline_color = Color(1, 0, 0, 1)
-shader_parameter/outline_width = 0.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lgtf3"]
 resource_local_to_scene = true
 shader = ExtResource("4_fk61f")
-shader_parameter/outline_color = Color(1, 0, 0, 1)
-shader_parameter/outline_width = 0.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_xc4gb"]
-resource_local_to_scene = true
-shader = ExtResource("4_fk61f")
-shader_parameter/outline_color = Color(1, 0, 0, 1)
-shader_parameter/outline_width = 0.0
 
 [node name="MeteorBoss2" type="Area2D" unique_id=1441210510]
 collision_layer = 2
@@ -82,14 +74,14 @@ position = Vector2(0, -180)
 hp = 20
 
 [node name="Sprite2D" parent="EscortFormation/Guardian3" index="0" unique_id=1080974341]
-material = SubResource("ShaderMaterial_fydpj")
+material = SubResource("ShaderMaterial_fk61f")
 
 [node name="Guardian5" parent="EscortFormation" unique_id=668263395 instance=ExtResource("3_prot")]
 position = Vector2(180, 0)
 hp = 20
 
 [node name="Sprite2D" parent="EscortFormation/Guardian5" index="0" unique_id=1080974341]
-material = SubResource("ShaderMaterial_8l40g")
+material = SubResource("ShaderMaterial_fydpj")
 texture = ExtResource("5_g5")
 
 [node name="Guardian7" parent="EscortFormation" unique_id=1799232045 instance=ExtResource("3_prot")]
@@ -97,7 +89,7 @@ position = Vector2(0, 180)
 hp = 20
 
 [node name="Sprite2D" parent="EscortFormation/Guardian7" index="0" unique_id=1080974341]
-material = SubResource("ShaderMaterial_lgtf3")
+material = SubResource("ShaderMaterial_8l40g")
 texture = ExtResource("6_g7")
 
 [node name="Guardian8" parent="EscortFormation" unique_id=665120628 instance=ExtResource("3_prot")]
@@ -105,7 +97,7 @@ position = Vector2(-180, 0)
 hp = 20
 
 [node name="Sprite2D" parent="EscortFormation/Guardian8" index="0" unique_id=1080974341]
-material = SubResource("ShaderMaterial_xc4gb")
+material = SubResource("ShaderMaterial_lgtf3")
 texture = ExtResource("7_g8")
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]

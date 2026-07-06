@@ -1,6 +1,6 @@
-[gd_scene format=3 uid="uid://clfnfiqw3jyjs"]
+[gd_scene format=3 uid="uid://kfli7jejlvfo"]
 
-[ext_resource type="Texture2D" uid="uid://dtkrltvwd8ahx" path="res://asset/PNG/Effects/BossExplosion.png" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://cdih1ndqx7hyv" path="res://asset/PNG/Effects/BossExplosion.png" id="1_tex"]
 [ext_resource type="Script" uid="uid://dsqfnekf0cpxg" path="res://script/explode_animate.gd" id="2_script"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p6ux1"]

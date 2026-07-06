@@ -3,13 +3,16 @@ extends Node2D
 ## Central authority for boost spawning and timing logic.
 class_name BoostManager
 
-enum BoostType { LASER_UPGRADE, LASER_SPEED, MISSILE, SHIELD, BOOST_BAG }
+enum BoostType { LASER_UPGRADE, LASER_SPEED, MISSILE, SHIELD, BOOST_BAG, COMBO_GIFT }
+
+signal combo_gift_spawned
 
 @export var laser_boost_scene: PackedScene
 @export var speed_boost_scene: PackedScene
 @export var missile_boost_scene: PackedScene
 @export var shield_boost_scene: PackedScene
 @export var boost_bag_scene: PackedScene
+@export var combo_gift_scene: PackedScene
 
 @onready var spawn_timer = Timer.new()
 @onready var cooldown_timer = Timer.new()
@@ -80,6 +83,9 @@ func _instantiate_boost(type: BoostType, index: int, total: int, view_size: Vect
 		BoostType.MISSILE: scene = missile_boost_scene
 		BoostType.SHIELD: scene = shield_boost_scene
 		BoostType.BOOST_BAG: scene = boost_bag_scene
+		BoostType.COMBO_GIFT:
+			scene = combo_gift_scene
+			combo_gift_spawned.emit()
 	
 	if !scene:
 		push_warning("BoostManager: scene is null for type %s" % type)

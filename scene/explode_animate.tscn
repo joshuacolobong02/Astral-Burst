@@ -1,89 +1,85 @@
-[gd_scene load_steps=13 format=3 uid="uid://bo0fst2hqjnws"]
+[gd_scene format=3 uid="uid://djt6tsq7kpqd4"]
 
-[ext_resource type="Texture2D" uid="uid://dss3e3xrgqudm" path="res://asset/PNG/Effects/Explosion.png" id="1_14krs"]
-[ext_resource type="Script" path="res://script/explode_animate.gd" id="2_script"]
+[ext_resource type="Script" uid="uid://dsqfnekf0cpxg" path="res://script/explode_animate.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://du77058q03w3h" path="res://asset/PNG/Effects/AstralBurstExplosion.png" id="2_uypnw"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_fjpkp"]
-atlas = ExtResource("1_14krs")
-region = Rect2(0, 0, 106, 78)
+[sub_resource type="AtlasTexture" id="AtlasTexture_xyodj"]
+atlas = ExtResource("2_uypnw")
+region = Rect2(0, 0, 290, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_imqh4"]
-atlas = ExtResource("1_14krs")
-region = Rect2(106, 0, 106, 78)
+[sub_resource type="AtlasTexture" id="AtlasTexture_6ff4q"]
+atlas = ExtResource("2_uypnw")
+region = Rect2(290, 0, 290, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_u6lfh"]
-atlas = ExtResource("1_14krs")
-region = Rect2(212, 0, 106, 78)
+[sub_resource type="AtlasTexture" id="AtlasTexture_b0hgt"]
+atlas = ExtResource("2_uypnw")
+region = Rect2(580, 0, 290, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_1jqvb"]
-atlas = ExtResource("1_14krs")
-region = Rect2(318, 0, 106, 78)
+[sub_resource type="AtlasTexture" id="AtlasTexture_kfujq"]
+atlas = ExtResource("2_uypnw")
+region = Rect2(870, 0, 290, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_85amh"]
-atlas = ExtResource("1_14krs")
-region = Rect2(424, 0, 106, 78)
+[sub_resource type="AtlasTexture" id="AtlasTexture_5br7x"]
+atlas = ExtResource("2_uypnw")
+region = Rect2(1160, 0, 290, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_flnjv"]
-atlas = ExtResource("1_14krs")
-region = Rect2(530, 0, 106, 78)
+[sub_resource type="AtlasTexture" id="AtlasTexture_3uhwy"]
+atlas = ExtResource("2_uypnw")
+region = Rect2(1450, 0, 290, 256)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_1qydj"]
-atlas = ExtResource("1_14krs")
-region = Rect2(636, 0, 106, 78)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_gcrp4"]
-atlas = ExtResource("1_14krs")
-region = Rect2(742, 0, 106, 78)
+[sub_resource type="AtlasTexture" id="AtlasTexture_scqbp"]
+atlas = ExtResource("2_uypnw")
+region = Rect2(1740, 0, 290, 256)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_kwuvg"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_fjpkp")
+"texture": SubResource("AtlasTexture_xyodj")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_imqh4")
+"texture": SubResource("AtlasTexture_6ff4q")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_u6lfh")
+"texture": SubResource("AtlasTexture_b0hgt")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_1jqvb")
+"texture": SubResource("AtlasTexture_kfujq")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_85amh")
+"texture": SubResource("AtlasTexture_5br7x")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_flnjv")
+"texture": SubResource("AtlasTexture_3uhwy")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_1qydj")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_gcrp4")
+"texture": SubResource("AtlasTexture_scqbp")
 }],
 "loop": false,
-"name": &"Explosion",
-"speed": 10.0
+"name": &"AstralBurstExplodeAnimation",
+"speed": 20.0
 }]
 
 [sub_resource type="Gradient" id="Gradient_sparks"]
 offsets = PackedFloat32Array(0, 0.536424, 1)
 colors = PackedColorArray(1, 1, 1, 1, 1, 0.654902, 0.231373, 1, 1, 0.211765, 0, 0)
 
-[node name="ExplodeAnimate" type="Node2D"]
+[node name="ExplodeAnimate" type="Node2D" unique_id=1480632461]
 script = ExtResource("2_script")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1535015530]
+position = Vector2(-9.536743e-07, -9.536743e-07)
+scale = Vector2(0.30431032, 0.22851563)
 sprite_frames = SubResource("SpriteFrames_kwuvg")
-animation = &"Explosion"
+animation = &"AstralBurstExplodeAnimation"
+frame_progress = 0.17899099
 
-[node name="Sparks" type="CPUParticles2D" parent="."]
+[node name="Sparks" type="CPUParticles2D" parent="." unique_id=1163202623]
 emitting = false
 amount = 60
+lifetime = 0.8
 one_shot = true
 explosiveness = 1.0
-lifetime = 0.8
 spread = 180.0
 gravity = Vector2(0, 0)
 initial_velocity_min = 100.0

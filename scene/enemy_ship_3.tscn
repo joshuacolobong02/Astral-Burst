@@ -1,0 +1,222 @@
+[gd_scene format=3 uid="uid://b18pt03jdtjfu"]
+
+[ext_resource type="Script" uid="uid://bhvi5oo1xsf8p" path="res://script/enemy.gd" id="1_afblv"]
+[ext_resource type="Texture2D" uid="uid://0g2lidjdqcbp" path="res://asset/PNG/Enemies/EnemyShip_3.png" id="3_bfujj"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_boss"]
+radius = 65.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4t02q"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(0, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s8p8t"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(237, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hnumj"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(474, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yo5c6"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(711, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7jp7p"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(948, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hivvs"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(1185, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t5q1g"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(1422, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f31ng"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(1659, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gynvy"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(1896, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tvv2f"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(2133, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0gyup"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(2370, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mcjyg"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(2607, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ix7ik"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(2844, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7yauo"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(3081, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j6xml"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(3318, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2mdyi"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(3555, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_klrkq"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(3792, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wasx8"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(4029, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f33n8"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(4266, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_olovi"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(4503, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6ywf6"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(4740, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4lr26"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(4977, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u4gdl"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(5214, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i2c2s"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(5451, 0, 237, 174)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ppo57"]
+atlas = ExtResource("3_bfujj")
+region = Rect2(5688, 0, 237, 174)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_hrbfs"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4t02q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s8p8t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hnumj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yo5c6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7jp7p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hivvs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t5q1g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f31ng")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gynvy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tvv2f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0gyup")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mcjyg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ix7ik")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7yauo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j6xml")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2mdyi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_klrkq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wasx8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f33n8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_olovi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6ywf6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4lr26")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u4gdl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i2c2s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ppo57")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="EnemyShip_3" type="Area2D" unique_id=1008079800]
+scale = Vector2(0.75, 0.75)
+collision_layer = 2
+script = ExtResource("1_afblv")
+type = 6
+speed = 180
+hp = 3
+points = 75
+ai_shoot_interval = 3.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=174406104]
+position = Vector2(10.666667, 0)
+shape = SubResource("CircleShape2D_boss")
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=1246939223]
+
+[node name="HPLabel" type="Label" parent="." unique_id=1898210955]
+offset_left = -20.0
+offset_top = -16.0
+offset_right = 20.0
+offset_bottom = 7.0
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AnimatedEnemyShip_3" type="AnimatedSprite2D" parent="." unique_id=133940284]
+position = Vector2(0, 2.666667)
+scale = Vector2(1.5542723, 1.4883622)
+sprite_frames = SubResource("SpriteFrames_hrbfs")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="screen_exited" from="VisibleOnScreenNotifier2D" to="." method="_on_visible_on_screen_notifier_2d_screen_exited"]

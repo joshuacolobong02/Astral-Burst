@@ -101,7 +101,149 @@ grow_vertical = 2
 expand_mode = 1
 stretch_mode = 5
 
+[node name="TutorialButton" type="Button" parent="." unique_id=1742300200]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -60.0
+offset_right = 60.0
+offset_bottom = -10.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 22
+text = "🎯"
+
+[node name="HelpButton" type="Button" parent="." unique_id=1938200100]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -60.0
+offset_top = -60.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 24
+text = "?"
+
+[node name="HowToPlayPanel" type="PanelContainer" parent="." unique_id=1620384710]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 40.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="MarginContainer" type="MarginContainer" parent="HowToPlayPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="HowToPlayPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="HowToPlayPanel/MarginContainer/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "HOW TO PLAY"
+horizontal_alignment = 1
+
+[node name="Sep1" type="HSeparator" parent="HowToPlayPanel/MarginContainer/VBox"]
+layout_mode = 2
+
+[node name="ScrollContainer" type="ScrollContainer" parent="HowToPlayPanel/MarginContainer/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ContentVBox" type="VBoxContainer" parent="HowToPlayPanel/MarginContainer/VBox/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="MoveLabel" type="RichTextLabel" parent="HowToPlayPanel/MarginContainer/VBox/ScrollContainer/ContentVBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+text = "[b]🎮 MOVEMENT[/b]
+Swipe or drag to move your ship. Stay mobile to dodge enemy fire!"
+
+[node name="ShootLabel" type="RichTextLabel" parent="HowToPlayPanel/MarginContainer/VBox/ScrollContainer/ContentVBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+text = "[b]🔫 SHOOTING[/b]
+Your ship fires automatically. Focus on dodging and positioning!"
+
+[node name="EnemiesLabel" type="RichTextLabel" parent="HowToPlayPanel/MarginContainer/VBox/ScrollContainer/ContentVBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+text = "[b]👾 ENEMIES[/b]
+Destroy enemies to earn points. Tougher enemies give more points.
+Watch out for enemy lasers — some can be shot down!"
+
+[node name="PowerupsLabel" type="RichTextLabel" parent="HowToPlayPanel/MarginContainer/VBox/ScrollContainer/ContentVBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+text = "[b]⭐ POWER-UPS[/b]
+Collect power-ups that drop from enemies:
+• Shield — blocks one hit
+• Boost — temporary speed increase
+• Missile — homing missile charges"
+
+[node name="BossLabel" type="RichTextLabel" parent="HowToPlayPanel/MarginContainer/VBox/ScrollContainer/ContentVBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+text = "[b]🏆 BOSSES[/b]
+Defeat stage bosses to advance. Each boss has unique attack patterns and guardians."
+
+[node name="StagesLabel" type="RichTextLabel" parent="HowToPlayPanel/MarginContainer/VBox/ScrollContainer/ContentVBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+text = "[b]🌌 STAGES[/b]
+Travel from Space → Moon → Mars → Jupiter → Saturn → and beyond!
+Score points to advance to the next stage."
+
+[node name="CloseButton" type="Button" parent="HowToPlayPanel/MarginContainer/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 50)
+theme_override_font_sizes/font_size = 20
+text = "GOT IT!"
+
 [node name="CountdownSFX" type="AudioStreamPlayer" parent="." unique_id=1845180224]
 unique_name_in_owner = true
 stream = ExtResource("6_sfx")
 volume_db = -20.0
+

@@ -2,6 +2,7 @@ extends Control
 
 signal start_game
 signal countdown_started
+signal start_tutorial
 
 @onready var menu_content = $MenuContent
 @onready var buttons_container = %Buttons
@@ -11,6 +12,9 @@ signal countdown_started
 @onready var title = %Title
 @onready var countdown_texture = %CountdownTexture
 @onready var countdown_sfx = %CountdownSFX
+@onready var help_button = %HelpButton
+@onready var how_to_play_panel = %HowToPlayPanel
+@onready var tutorial_button = %TutorialButton
 
 var _transitioning := false
 var _breathing_tween: Tween
@@ -51,6 +55,9 @@ func _ready():
 	
 	# Start entrance sequence
 	_animate_entrance()
+	
+	# Style the how-to-play panel
+	_style_how_to_play()
 
 func _setup_signals():
 	if play_button and not play_button.pressed.is_connected(_on_start_button_pressed):
@@ -59,9 +66,18 @@ func _setup_signals():
 		settings_button.pressed.connect(_on_settings_button_pressed)
 	if quit_button and not quit_button.pressed.is_connected(_on_quit_button_pressed):
 		quit_button.pressed.connect(_on_quit_button_pressed)
+	if help_button and not help_button.pressed.is_connected(_on_help_button_pressed):
+		help_button.pressed.connect(_on_help_button_pressed)
+	if tutorial_button and not tutorial_button.pressed.is_connected(_on_tutorial_button_pressed):
+		tutorial_button.pressed.connect(_on_tutorial_button_pressed)
+	# Connect close button inside the how-to-play panel
+	if how_to_play_panel:
+		var close_btn = how_to_play_panel.get_node_or_null("MarginContainer/VBox/CloseButton")
+		if close_btn and not close_btn.pressed.is_connected(_on_close_help_pressed):
+			close_btn.pressed.connect(_on_close_help_pressed)
 	
 	# Add hover/touch feedback to ALL buttons
-	var buttons = [play_button, settings_button, quit_button]
+	var buttons = [play_button, settings_button, quit_button, help_button, tutorial_button]
 	for btn in buttons:
 		if not btn: continue
 		# Disconnect if already connected to prevent duplicates
@@ -74,11 +90,11 @@ func _setup_signals():
 		btn.button_up.connect(_on_button_up.bind(btn))
 
 func _setup_pivots():
-	if title: title.pivot_offset = title.size / 2
-	if play_button: play_button.pivot_offset = play_button.size / 2
-	if settings_button: settings_button.pivot_offset = settings_button.size / 2
-	if quit_button: quit_button.pivot_offset = quit_button.size / 2
-	if buttons_container: buttons_container.pivot_offset = buttons_container.size / 2
+	if title: title.pivot_offset = title.size / 2.0
+	if play_button: play_button.pivot_offset = play_button.size / 2.0
+	if settings_button: settings_button.pivot_offset = settings_button.size / 2.0
+	if quit_button: quit_button.pivot_offset = quit_button.size / 2.0
+	if buttons_container: buttons_container.pivot_offset = buttons_container.size / 2.0
 
 func _animate_entrance():
 	var tween = create_tween().set_parallel(true)
@@ -200,6 +216,137 @@ func _on_settings_button_pressed():
 	var settings_instance = settings_scene.instantiate()
 	add_child(settings_instance)
 
+func _on_help_button_pressed():
+	if _transitioning: return
+	_play_click_anim(help_button)
+	_play_sfx(1.2, -15)
+	if how_to_play_panel:
+		how_to_play_panel.visible = true
+		how_to_play_panel.modulate.a = 0.0
+		how_to_play_panel.position.y = 40
+		var tween = create_tween().set_parallel(true)
+		tween.tween_property(how_to_play_panel, "modulate:a", 1.0, 0.3).set_trans(Tween.TRANS_SINE)
+		tween.tween_property(how_to_play_panel, "position:y", 0.0, 0.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+func _on_close_help_pressed():
+	_play_sfx(0.9, -15)
+	if how_to_play_panel:
+		var tween = create_tween().set_parallel(true)
+		tween.tween_property(how_to_play_panel, "modulate:a", 0.0, 0.2).set_trans(Tween.TRANS_SINE)
+		tween.tween_property(how_to_play_panel, "position:y", 30.0, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		await tween.finished
+		how_to_play_panel.visible = false
+		how_to_play_panel.position.y = 0
+
+func _style_how_to_play():
+	if not how_to_play_panel: return
+	
+	# Dark panel background
+	var panel_style = StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.06, 0.06, 0.12, 0.95)
+	panel_style.border_color = Color(0.3, 0.5, 1.0, 0.3)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(16)
+	panel_style.set_content_margin_all(0)
+	how_to_play_panel.add_theme_stylebox_override("panel", panel_style)
+	
+	# Style title
+	var title_label = how_to_play_panel.get_node_or_null("MarginContainer/VBox/TitleLabel")
+	if title_label:
+		title_label.add_theme_color_override("font_color", Color(0.5, 0.8, 1.0))
+	
+	# Style close button
+	var close_btn = how_to_play_panel.get_node_or_null("MarginContainer/VBox/CloseButton")
+	if close_btn:
+		var btn_normal = StyleBoxFlat.new()
+		btn_normal.bg_color = Color(0.2, 0.5, 1.0, 0.8)
+		btn_normal.set_corner_radius_all(12)
+		btn_normal.set_content_margin_all(8)
+		close_btn.add_theme_stylebox_override("normal", btn_normal)
+		
+		var btn_hover = StyleBoxFlat.new()
+		btn_hover.bg_color = Color(0.3, 0.6, 1.0, 1.0)
+		btn_hover.set_corner_radius_all(12)
+		btn_hover.set_content_margin_all(8)
+		close_btn.add_theme_stylebox_override("hover", btn_hover)
+		
+		var btn_pressed = StyleBoxFlat.new()
+		btn_pressed.bg_color = Color(0.15, 0.35, 0.8, 1.0)
+		btn_pressed.set_corner_radius_all(12)
+		btn_pressed.set_content_margin_all(8)
+		close_btn.add_theme_stylebox_override("pressed", btn_pressed)
+		close_btn.add_theme_color_override("font_color", Color.WHITE)
+	
+	# Style help button as a circle
+	if help_button:
+		var hb_normal = StyleBoxFlat.new()
+		hb_normal.bg_color = Color(0.15, 0.25, 0.5, 0.85)
+		hb_normal.set_corner_radius_all(25)
+		hb_normal.set_content_margin_all(4)
+		hb_normal.border_color = Color(0.4, 0.6, 1.0, 0.5)
+		hb_normal.set_border_width_all(2)
+		help_button.add_theme_stylebox_override("normal", hb_normal)
+		
+		var hb_hover = hb_normal.duplicate()
+		hb_hover.bg_color = Color(0.25, 0.4, 0.7, 0.95)
+		help_button.add_theme_stylebox_override("hover", hb_hover)
+		
+		var hb_pressed = hb_normal.duplicate()
+		hb_pressed.bg_color = Color(0.1, 0.2, 0.4, 1.0)
+		help_button.add_theme_stylebox_override("pressed", hb_pressed)
+		help_button.add_theme_color_override("font_color", Color(0.6, 0.8, 1.0))
+	
+	# Style tutorial button matching help button
+	if tutorial_button:
+		var tb_normal = StyleBoxFlat.new()
+		tb_normal.bg_color = Color(0.15, 0.4, 0.25, 0.85)
+		tb_normal.set_corner_radius_all(25)
+		tb_normal.set_content_margin_all(4)
+		tb_normal.border_color = Color(0.3, 0.8, 0.5, 0.5)
+		tb_normal.set_border_width_all(2)
+		tutorial_button.add_theme_stylebox_override("normal", tb_normal)
+		
+		var tb_hover = tb_normal.duplicate()
+		tb_hover.bg_color = Color(0.2, 0.55, 0.35, 0.95)
+		tutorial_button.add_theme_stylebox_override("hover", tb_hover)
+		
+		var tb_pressed = tb_normal.duplicate()
+		tb_pressed.bg_color = Color(0.1, 0.3, 0.2, 1.0)
+		tutorial_button.add_theme_stylebox_override("pressed", tb_pressed)
+		tutorial_button.add_theme_color_override("font_color", Color(0.6, 1.0, 0.7))
+
+func _on_tutorial_button_pressed():
+	if _transitioning: return
+	_play_click_anim(tutorial_button)
+	_play_sfx(1.0, -12)
+	_start_tutorial_transition()
+
+func _start_tutorial_transition():
+	if _transitioning: return
+	_transitioning = true
+	
+	if _breathing_tween: _breathing_tween.kill()
+	for t in _active_tweens.values(): t.kill()
+	
+	# Hide everything
+	if play_button: play_button.disabled = true
+	if settings_button: settings_button.disabled = true
+	if quit_button: quit_button.disabled = true
+	if help_button: help_button.visible = false
+	if how_to_play_panel: how_to_play_panel.visible = false
+	if tutorial_button: tutorial_button.visible = false
+	
+	var tween = create_tween().set_parallel(true)
+	if menu_content:
+		tween.tween_property(menu_content, "modulate:a", 0.0, 0.6).set_trans(Tween.TRANS_SINE)
+		tween.tween_property(menu_content, "scale", Vector2(1.2, 1.2), 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	
+	await tween.finished
+	if menu_content: menu_content.visible = false
+	
+	_transitioning = false
+	start_tutorial.emit()
+
 func _play_click_anim(btn: Control):
 	var tween = create_tween()
 	tween.tween_property(btn, "scale", Vector2(1.2, 1.2), 0.1).set_trans(Tween.TRANS_CUBIC)
@@ -216,6 +363,9 @@ func _start_transition():
 	if play_button: play_button.disabled = true
 	if settings_button: settings_button.disabled = true
 	if quit_button: quit_button.disabled = true
+	if help_button: help_button.visible = false
+	if how_to_play_panel: how_to_play_panel.visible = false
+	if tutorial_button: tutorial_button.visible = false
 	
 	# Fade and zoom out the menu first
 	var tween = create_tween().set_parallel(true)
@@ -258,7 +408,7 @@ func start_countdown():
 func show_countdown_image(key, duration = 0.8):
 	countdown_texture.texture = countdown_images[key]
 	await get_tree().process_frame
-	countdown_texture.pivot_offset = countdown_texture.size / 2
+	countdown_texture.pivot_offset = countdown_texture.size / 2.0
 	
 	var tween = create_tween().set_parallel(true)
 	countdown_texture.scale = Vector2(0.2, 0.2)

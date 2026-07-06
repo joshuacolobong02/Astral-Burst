@@ -6,7 +6,7 @@ var horizontal_sway_speed: float = 2.0
 var horizontal_sway_amount: float = 50.0
 var initial_x: float = 0.0
 var direction = Vector2.DOWN
-var explosion_scene = preload("res://scene/explosion.tscn")
+var explosion_scene = preload("res://scene/explode_animate.tscn")
 var projectile_scene = preload("res://scene/meteor_projectile.tscn")
 var red_meteor_tex = preload("res://asset/PNG/Meteors/MeteorRed3.png")
 
@@ -44,11 +44,11 @@ func _physics_process(delta):
 	# Final clamp to screen
 	_clamp_to_screen()
 	
-	# Shooting logic
-	ai_shoot_timer -= delta
-	if ai_shoot_timer <= 0:
-		perform_shoot_sequence()
-		reset_shoot_timer()
+	# Shooting disabled — meteors only fall, no attacking
+	#ai_shoot_timer -= delta
+	#if ai_shoot_timer <= 0:
+	#	perform_shoot_sequence()
+	#	reset_shoot_timer()
 
 func reset_shoot_timer():
 	ai_shoot_timer = randf_range(shoot_interval_min, shoot_interval_max)

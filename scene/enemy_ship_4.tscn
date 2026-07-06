@@ -1,0 +1,154 @@
+[gd_scene format=3 uid="uid://c4ship4scene"]
+
+[ext_resource type="Script" uid="uid://bhvi5oo1xsf8p" path="res://script/enemy.gd" id="1_script"]
+[ext_resource type="Shader" uid="uid://bjjc51ltcvy7a" path="res://script/hit_outline.gdshader" id="2_shader"]
+[ext_resource type="Texture2D" uid="uid://bbnbptx4nds1p" path="res://asset/PNG/Enemies/EnemyShip_4.png" id="3_tex"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hit"]
+shader = ExtResource("2_shader")
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f01"]
+atlas = ExtResource("3_tex")
+region = Rect2(0, 0, 553, 365)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f02"]
+atlas = ExtResource("3_tex")
+region = Rect2(553, 0, 553, 365)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f03"]
+atlas = ExtResource("3_tex")
+region = Rect2(1106, 0, 553, 365)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f04"]
+atlas = ExtResource("3_tex")
+region = Rect2(1659, 0, 553, 365)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f05"]
+atlas = ExtResource("3_tex")
+region = Rect2(2212, 0, 553, 365)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f06"]
+atlas = ExtResource("3_tex")
+region = Rect2(2765, 0, 555, 365)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f07"]
+atlas = ExtResource("3_tex")
+region = Rect2(0, 365, 553, 365)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f08"]
+atlas = ExtResource("3_tex")
+region = Rect2(553, 365, 553, 365)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f09"]
+atlas = ExtResource("3_tex")
+region = Rect2(1106, 365, 553, 365)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f10"]
+atlas = ExtResource("3_tex")
+region = Rect2(1659, 365, 553, 365)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f11"]
+atlas = ExtResource("3_tex")
+region = Rect2(2212, 365, 553, 365)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f12"]
+atlas = ExtResource("3_tex")
+region = Rect2(2765, 365, 555, 365)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ship4"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f01")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f02")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f03")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f04")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f05")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f06")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f07")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f08")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f09")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f10")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f11")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f12")
+}],
+"loop": true,
+"name": &"EnemyShip4",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f01")
+}],
+"loop": true,
+"name": &"EnemyShip4_Idle",
+"speed": 1.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ship"]
+radius = 50.0
+height = 130.0
+
+[node name="EnemyShip_4" type="Area2D" unique_id=1486309093]
+collision_layer = 2
+collision_mask = 3
+script = ExtResource("1_script")
+speed = 180
+hp = 5
+points = 350
+ai_shoot_interval = 2.5
+
+[node name="AnimatedEnemyShip_4" type="AnimatedSprite2D" parent="." unique_id=889549882]
+material = SubResource("ShaderMaterial_hit")
+position = Vector2(1, 1)
+rotation = 3.1415927
+scale = Vector2(0.75, 0.7)
+sprite_frames = SubResource("SpriteFrames_ship4")
+animation = &"EnemyShip4"
+autoplay = "EnemyShip4"
+frame_progress = 0.93126565
+
+[node name="GunMuzzleL" type="Marker2D" parent="AnimatedEnemyShip_4" unique_id=1699171533]
+position = Vector2(-41.33333, 27.142864)
+
+[node name="GunMuzzleR" type="Marker2D" parent="AnimatedEnemyShip_4" unique_id=1166083622]
+position = Vector2(-90, 25)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1228366027]
+shape = SubResource("CapsuleShape2D_ship")
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=1263093985]
+
+[node name="HPLabel" type="Label" parent="." unique_id=2127096581]
+offset_left = -25.0
+offset_top = -80.0
+offset_right = 25.0
+offset_bottom = -55.0
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="screen_exited" from="VisibleOnScreenNotifier2D" to="." method="_on_visible_on_screen_notifier_2d_screen_exited"]

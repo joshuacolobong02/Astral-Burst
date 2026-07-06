@@ -3,11 +3,12 @@ class_name EnemyLaser extends Area2D
 @export var speed = 500
 @export var damage = 1
 @export var use_natural_color := false  # Skip self_modulate tint for specific laser textures
+@export var indestructible := false  # If true, player lasers pass through without exploding
 
 var direction := Vector2.DOWN
 var _base_sprite_scale: Vector2
 var _shoot_sfx = preload("res://asset/Bonus/sfx_laser1.ogg")
-var explosion_scene = preload("res://scene/explosion.tscn")
+var explosion_scene = preload("res://scene/explode_animate.tscn")
 
 func _ready():
 	var sprite = get_node_or_null("Sprite2D")
@@ -76,6 +77,7 @@ func _on_body_entered(body):
 		_destroy()
 
 func take_damage(_amount := 1):
+	if indestructible: return
 	# Explode when hit by player laser
 	var game = get_tree().current_scene
 	if explosion_scene and game:

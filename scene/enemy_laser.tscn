@@ -9,6 +9,7 @@ height = 120.0
 
 [node name="EnemyLaser" type="Area2D" unique_id=23679413]
 collision_layer = 16
+collision_mask = 4
 script = ExtResource("1_laser")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=369321758]

@@ -8,7 +8,7 @@ var orbit_angle: float = 0.0
 var orbit_radius: float = 0.0
 var orbit_speed: float = 1.0
 
-var explosion_scene = preload("res://scene/explosion.tscn")
+var explosion_scene = preload("res://scene/explode_animate.tscn")
 var projectile_scene = preload("res://scene/meteor_projectile.tscn")
 var red_meteor_tex = preload("res://asset/PNG/Meteors/MeteorRed3.png")
 
@@ -102,11 +102,11 @@ func _physics_process(delta):
 	if is_desperate:
 		modulate = Color(1.5, 0.5, 0.5, 1.0).lerp(Color.WHITE, (sin(time_passed * 10.0) + 1.0) * 0.5)
 		
-	# Shooting logic
-	shoot_timer -= delta
-	if shoot_timer <= 0:
-		shoot()
-		reset_shoot_timer()
+	# Shooting disabled — meteors only fall/orbit, no attacking
+	#shoot_timer -= delta
+	#if shoot_timer <= 0:
+	#	shoot()
+	#	reset_shoot_timer()
 
 func _enter_desperation_phase():
 	is_desperate = true

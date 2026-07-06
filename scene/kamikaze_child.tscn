@@ -1,0 +1,54 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" uid="uid://bhvi5oo1xsf8p" path="res://script/enemy.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dynkex55odryn" path="res://asset/PNG/Enemies/EnemyShip_1_Children.png" id="2_tex"]
+[ext_resource type="Shader" uid="uid://bjjc51ltcvy7a" path="res://script/hit_outline.gdshader" id="3_hit"]
+[ext_resource type="Texture2D" uid="uid://mnmcf5syp5iv" path="res://asset/PNG/Effects/fire00.png" id="4_fire"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hit"]
+shader = ExtResource("3_hit")
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 18.0
+
+[node name="KamikazeChild" type="Area2D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_script")
+type = 4
+speed = 280
+hp = 2
+points = 30
+ai_shoot_interval = 999.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_hit")
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("2_tex")
+
+[node name="ThrusterTrail" type="CPUParticles2D" parent="."]
+position = Vector2(0, 15)
+emitting = true
+amount = 15
+lifetime = 0.5
+texture = ExtResource("4_fire")
+emission_shape = 1
+emission_sphere_radius = 4.0
+direction = Vector2(0, 1)
+spread = 25.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 60.0
+initial_velocity_max = 120.0
+angular_velocity_min = -200.0
+angular_velocity_max = 200.0
+scale_amount_min = 0.06
+scale_amount_max = 0.15
+color = Color(1, 0.4, 0.1, 0.9)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_1")
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="."]
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="screen_exited" from="VisibleOnScreenNotifier2D" to="." method="_on_visible_on_screen_notifier_2d_screen_exited"]

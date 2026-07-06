@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://c07v21xduh1rq"]
+[gd_scene format=3 uid="uid://bk5mvs023jl2w"]
 
 [ext_resource type="PackedScene" uid="uid://7fhdvrero4mu" path="res://scene/enemy.tscn" id="1_basic"]
 [ext_resource type="Script" uid="uid://c74lqnp2xk71s" path="res://script/moon_enemy.gd" id="2_moon"]

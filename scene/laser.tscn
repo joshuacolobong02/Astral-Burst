@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://c5sundjt6soi5"]
 
 [ext_resource type="Script" uid="uid://fysowxv53o84" path="res://script/laser.gd" id="1_8sewo"]
-[ext_resource type="Texture2D" uid="uid://btcsabcxpijvk" path="res://asset/PNG/Lasers/LaserAstral.png" id="2_8sewo"]
+[ext_resource type="Texture2D" uid="uid://dde0co6o2nbbr" path="res://asset/PNG/Lasers/PlayerShipLaser.png" id="2_8sewo"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_8sewo"]
 radius = 4.0
@@ -9,12 +9,12 @@ height = 50.0
 
 [node name="Laser" type="Area2D" unique_id=1102671247]
 collision_layer = 4
-collision_mask = 10
+collision_mask = 26
 script = ExtResource("1_8sewo")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1958010500]
-position = Vector2(9.536743e-07, -27.999998)
-scale = Vector2(0.02, 0.04678218)
+position = Vector2(1.9750006, -20)
+scale = Vector2(0.45, 0.7)
 texture = ExtResource("2_8sewo")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1898861744]

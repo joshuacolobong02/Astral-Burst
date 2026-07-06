@@ -1,12 +1,12 @@
-[gd_scene load_steps=4 format=3 uid="uid://neptuneboss123"]
+[gd_scene format=3 uid="uid://d0r1rs7vybav5"]
 
 [ext_resource type="Script" uid="uid://b3eof3dpd6emp" path="res://script/boss_behavior.gd" id="1_nep"]
-[ext_resource type="Texture2D" uid="uid://dmvcl88svonnu" path="res://asset/PNG/Guardian/Guardian7.png" id="2_nep"]
+[ext_resource type="Texture2D" uid="uid://chswovw8ijmll" path="res://asset/PNG/Guardian/Guardian7.png" id="2_nep"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_boss"]
 radius = 32.0
 
-[node name="NeptuneBoss" type="Area2D"]
+[node name="NeptuneBoss" type="Area2D" unique_id=187417267]
 scale = Vector2(0.75, 0.75)
 collision_layer = 2
 collision_mask = 3
@@ -15,16 +15,16 @@ speed = 50
 hp = 70
 points = 2500
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=965569345]
 scale = Vector2(0.11, 0.11)
 texture = ExtResource("2_nep")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1514498026]
 shape = SubResource("CircleShape2D_boss")
 
-[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="."]
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=2128405854]
 
-[node name="HPLabel" type="Label" parent="."]
+[node name="HPLabel" type="Label" parent="." unique_id=483796739]
 offset_left = -20.0
 offset_top = -16.0
 offset_right = 20.0

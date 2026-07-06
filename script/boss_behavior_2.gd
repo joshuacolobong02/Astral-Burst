@@ -82,7 +82,7 @@ func _physics_process(delta):
 	if _is_dying: return
 	
 	# Difficulty Check
-	if !is_desperate and hp <= (max_hp / 2):
+	if !is_desperate and hp <= (max_hp / 2.0):
 		_enter_desperation_phase()
 		
 	if !has_settled:

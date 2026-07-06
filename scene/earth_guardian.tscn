@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3 uid="uid://bossmeteor123"]
+[gd_scene format=3 uid="uid://dh02pl551fr71"]
 
 [ext_resource type="Script" uid="uid://bhvi5oo1xsf8p" path="res://script/enemy.gd" id="1_wvbkm"]
 [ext_resource type="Texture2D" uid="uid://cwnw51kj4gr27" path="res://asset/PNG/Guardian/Guardian1.png" id="2_wvbkm"]
@@ -6,28 +6,28 @@
 [sub_resource type="CircleShape2D" id="CircleShape2D_boss"]
 radius = 18.408936
 
-[node name="GuardianOfMmoon" type="Area2D"]
+[node name="GuardianOfMmoon" type="Area2D" unique_id=803151913]
 scale = Vector2(3, 3)
 collision_layer = 2
 script = ExtResource("1_wvbkm")
-projectile_type = 1
 speed = 50
+ai_shoot_interval = 999.0
 hp = 15
 points = 500
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2091933724]
 texture_filter = 1
 position = Vector2(3.8146973e-06, 1.1920929e-06)
 scale = Vector2(0.080677435, 0.07868522)
 texture = ExtResource("2_wvbkm")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1455039421]
 shape = SubResource("CircleShape2D_boss")
 
-[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="."]
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=1954690893]
 position = Vector2(0, 6.4074993e-07)
 
-[node name="HPLabel" type="Label" parent="."]
+[node name="HPLabel" type="Label" parent="." unique_id=265845147]
 offset_left = -20.666666
 offset_top = -16.666668
 offset_right = 19.333334

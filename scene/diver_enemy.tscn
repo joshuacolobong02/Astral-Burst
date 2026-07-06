@@ -1,7 +1,10 @@
-[gd_scene load_steps=3 format=3 uid="uid://dj510iomctebw"]
+[gd_scene load_steps=4 format=3 uid="uid://dj510iomctebw"]
 
 [ext_resource type="PackedScene" uid="uid://7fhdvrero4mu" path="res://scene/enemy.tscn" id="1_gxm8f"]
 [ext_resource type="Texture2D" uid="uid://cu2xlm0uqny7w" path="res://asset/PNG/Meteors/MeteorSilver1.png" id="2_vlcxw"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_diver"]
+radius = 22.0
 
 [node name="DriverEnemy" instance=ExtResource("1_gxm8f")]
 speed = 320
@@ -12,6 +15,9 @@ points = 75
 position = Vector2(-0.2124778, 0.3487263)
 scale = Vector2(0.9040337, 0.6964706)
 texture = ExtResource("2_vlcxw")
+
+[node name="CollisionShape2D" parent="." index="1"]
+shape = SubResource("CircleShape2D_diver")
 
 [node name="VisibleOnScreenNotifier2D" parent="." index="2"]
 position = Vector2(0, -50)

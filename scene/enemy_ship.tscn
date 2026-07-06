@@ -8,8 +8,8 @@
 shader = ExtResource("2_hit")
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ship"]
-radius = 31.0
-height = 80.0
+radius = 18.0
+height = 40.0
 
 [node name="EnemyShip" type="Area2D" unique_id=1293629930]
 collision_layer = 2

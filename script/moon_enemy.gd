@@ -8,7 +8,7 @@ var orbital_center = Vector2.ZERO
 func _ready():
 	super._ready()
 	if orbital_center == Vector2.ZERO:
-		orbital_center = Vector2(get_viewport_rect().size.x / 2, 200)
+		orbital_center = Vector2(get_viewport_rect().size.x / 2.0, 200)
 
 func _physics_process(delta):
 	match type:

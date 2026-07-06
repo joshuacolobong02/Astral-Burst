@@ -25,6 +25,9 @@ var score := 0:
 @onready var laser_bar = $LaserIndicator/ProgressBar
 @onready var missile_button = $MissileButton
 @onready var shock_face = $ShockFace
+@onready var hp_bar = %HPProgress
+@onready var enemy_hp_container = $EnemyHPBar
+@onready var enemy_hp_bar = %EnemyHPProgress
 
 var die_texture = preload("res://asset/PNG/Lives/Die.png")
 var life_texture = preload("res://asset/PNG/Lives/Life.png")
@@ -51,12 +54,12 @@ func _ready():
 		$MissileButton.offset_bottom -= m
 		$LaserIndicator.offset_top += m
 	score_label.text = "Score: " + str(score)
-	score_label.pivot_offset = score_label.size / 2
+	score_label.pivot_offset = score_label.size / 2.0
 	for h in hearts:
-		h.pivot_offset = h.size / 2
+		h.pivot_offset = h.size / 2.0
 	
 	if settings_button:
-		settings_button.pivot_offset = settings_button.size / 2
+		settings_button.pivot_offset = settings_button.size / 2.0
 		settings_button.pressed.connect(_on_settings_pressed)
 	if missile_button:
 		missile_button.button_down.connect(_on_missile_pressed)
@@ -77,16 +80,27 @@ func _pop_score():
 	tween.tween_property(score_label, "scale", Vector2.ONE, 0.1).set_trans(Tween.TRANS_CUBIC)
 
 func update_lives(lives: int):
-	for i in range(3):
-		var heart = hearts[i]
-		if i < lives:
-			heart.texture = life_texture
-			heart.modulate = Color.WHITE
-		else:
-			if heart.texture == life_texture:
-				_animate_life_loss(heart)
-			heart.texture = die_texture
-			heart.modulate = Color(1, 1, 1, 0.6)
+	# Update green HP bar at bottom-center
+	if hp_bar:
+		var tw = create_tween()
+		tw.tween_property(hp_bar, "value", float(lives), 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		# Color shifts: green (3) → yellow (2) → red (1/0)
+		var fill_style = hp_bar.get_theme_stylebox("fill") as StyleBoxFlat
+		if fill_style:
+			var target_color: Color
+			var border_color: Color
+			if lives >= 3:
+				target_color = Color(0.15, 0.75, 0.3, 1.0)  # green
+				border_color = Color(0.3, 0.9, 0.4, 0.7)
+			elif lives == 2:
+				target_color = Color(0.85, 0.75, 0.1, 1.0)  # yellow
+				border_color = Color(0.95, 0.85, 0.2, 0.7)
+			else:
+				target_color = Color(0.85, 0.15, 0.1, 1.0)  # red
+				border_color = Color(0.95, 0.3, 0.2, 0.7)
+			var ctw = create_tween()
+			ctw.tween_property(fill_style, "bg_color", target_color, 0.3)
+			ctw.parallel().tween_property(fill_style, "border_color", border_color, 0.3)
 
 func show_laser_boost(current: float, total: float):
 	if laser_indicator:
@@ -124,3 +138,52 @@ func _animate_life_loss(heart: TextureRect):
 	var out = create_tween().set_parallel(true)
 	out.tween_property(heart, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_CUBIC)
 	out.tween_property(heart, "modulate", Color(1, 1, 1, 0.6), 0.2)
+
+## ── HP Bar stubs (called by game.gd) ──
+func show_player_hp_bar(lives_count: int) -> void:
+	update_lives(lives_count)
+
+func update_player_hp_bar(lives_count: int) -> void:
+	update_lives(lives_count)
+
+func show_enemy_hp_bar(max_hp: int, _label: String = "") -> void:
+	if enemy_hp_bar:
+		enemy_hp_bar.max_value = float(max_hp)
+		enemy_hp_bar.value = float(max_hp)
+	if enemy_hp_container:
+		enemy_hp_container.visible = true
+		enemy_hp_container.modulate.a = 0.0
+		var tw = create_tween()
+		tw.tween_property(enemy_hp_container, "modulate:a", 1.0, 0.3)
+
+func update_enemy_hp_bar(current_hp: int) -> void:
+	if enemy_hp_bar:
+		var tw = create_tween()
+		tw.tween_property(enemy_hp_bar, "value", float(current_hp), 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+func hide_enemy_hp_bar() -> void:
+	if enemy_hp_container:
+		var tw = create_tween()
+		tw.tween_property(enemy_hp_container, "modulate:a", 0.0, 0.3)
+		tw.tween_callback(func(): enemy_hp_container.visible = false)
+
+## Brief colour flash overlay used for boss warnings, stage transitions, etc.
+func flash_warning(color: Color = Color(1.0, 0.3, 0.1, 1.0)) -> void:
+	var overlay = ColorRect.new()
+	overlay.color = Color(color.r, color.g, color.b, 0.12)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(overlay)
+	var tw = create_tween()
+	tw.tween_property(overlay, "color:a", 0.0, 0.25).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(overlay.queue_free)
+
+## Banner/label stubs (called by game.gd for stage events)
+func show_bonus_round_banner() -> void:
+	pass  # No bonus round banner UI element yet
+
+func show_shooting_locked() -> void:
+	pass  # No shooting locked UI element yet
+
+func update_stage_label(_text: String) -> void:
+	pass  # No stage label UI element yet
